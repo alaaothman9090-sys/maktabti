@@ -99,12 +99,12 @@ async function viewList(){
     q = (q || '').trim().toLowerCase();
     const list = books.filter(b => !q || [b.title, b.author, b.title_orig, b.author_orig].join(' ').toLowerCase().includes(q));
     $('#res').innerHTML = list.map(b => {
-      const pct = b.chapters_total ? Math.round(100 * b.chapters_done / b.chapters_total) : 0;
+      const pct = b.pieces ? Math.round(100 * b.pieces_done / b.pieces) : (b.chapters_total ? Math.round(100 * b.chapters_done / b.chapters_total) : 0);
       return `<div class="card"><h3>${esc(b.title)}</h3>
         <div class="mut">${esc(b.author)} · <span class="ltr">${esc(b.title_orig)}</span></div>
         ${b.blurb ? `<p style="margin:8px 0 0">${esc(b.blurb)}</p>` : ''}
         <div class="bar" role="img" aria-label="اتحوّل ${AR(pct)}٪"><i style="width:${pct}%"></i></div>
-        <div class="row"><span class="tag">${b.status === 'done' ? 'كامل' : `${AR(b.chapters_done || 0)} من ${AR(b.chapters_total || 0)} فصل جاهزين`}</span>
+        <div class="row"><span class="tag">${b.status === 'done' ? 'كامل' : `اتحوّل ${AR(pct)}٪`}</span>
         <span class="tag">من ${esc(LANG[b.lang] || b.lang)}</span>
         <a class="btn pri" href="#book/${esc(b.id)}">اقرا</a></div></div>`;
     }).join('') || (books.length ? '<p class="empty">مفيش نتايج.</p>' : '');
@@ -112,6 +112,20 @@ async function viewList(){
   draw('');
   const q = $('#q'); if (q) q.addEventListener('input', e => draw(e.target.value));
 }
+
+const pad = (n, w) => String(n).padStart(w, '0');
+async function getPiece(id, k){
+  const r = await fetch(`books/${encodeURIComponent(id)}/p${pad(k,4)}.json.gz`);
+  if (!r.ok) throw new Error(r.status);
+  const buf = new Uint8Array(await r.arrayBuffer());
+  if (buf[0] === 0x1f && buf[1] === 0x8b) {
+    const ds = new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'));
+    return JSON.parse(await new Response(ds).text());
+  }
+  return JSON.parse(new TextDecoder().decode(buf));
+}
+const chReady = (m, c) => m.format === 2 ? c.ready.length : c.done;
+const chTotal = (m, c) => m.format === 2 ? c.count : c.parts;
 
 async function viewBook(id){
   setTab('list');
@@ -125,25 +139,46 @@ async function viewBook(id){
     ${m.blurb ? `<p>${esc(m.blurb)}</p>` : ''}
     <p class="note" style="margin:10px 0 0">تحويل آلي للعامية من ${esc(LANG[m.lang] || m.lang)}، ممكن يكون فيه أخطاء. <a href="${esc(m.source_url)}" target="_blank" rel="noopener" style="color:inherit">الأصل على Project Gutenberg</a></p>
     ${pos ? `<div class="row"><a class="btn pri" href="#read/${esc(id)}/${pos}">كمّل من الفصل ${AR(pos)}</a></div>` : ''}</div>
-    <ul class="chapters">${m.chapters.map(c => c.done > 0
-      ? `<li><a href="#read/${esc(id)}/${c.n}"><b>${esc(c.title || 'الفصل ' + AR(c.n))}</b><span class="mut" style="padding:0">${c.done < c.parts ? 'جزء منه جاهز' : AR(c.n)}</span></a></li>`
+    <ul class="chapters">${m.chapters.map(c => chReady(m, c) > 0
+      ? `<li><a href="#read/${esc(id)}/${c.n}"><b>${esc(c.title || 'الفصل ' + AR(c.n))}</b><span class="mut" style="padding:0">${chReady(m, c) < chTotal(m, c) ? 'جزء منه جاهز' : AR(c.n)}</span></a></li>`
       : `<li><span>${esc(c.title || 'الفصل ' + AR(c.n))}<small>لسه بيتحوّل</small></span></li>`).join('')}</ul>`;
 }
 
 async function viewRead(id, n){
   n = +n;
-  let m, c;
-  try { [m, c] = await Promise.all([getJSON(`books/${encodeURIComponent(id)}/meta.json`, true), getJSON(`books/${encodeURIComponent(id)}/c${String(n).padStart(3,'0')}.json`)]); }
-  catch(e) { $('#main').innerHTML = '<p class="empty">الفصل ده لسه مش جاهز.</p>'; return; }
+  let m, title = '', paras = [], partial = false, orig = false;
+  try {
+    m = await getJSON(`books/${encodeURIComponent(id)}/meta.json`, true);
+    const mc = m.chapters.find(x => x.n === n);
+    if (!mc) throw new Error('no chapter');
+    if (m.format === 2) {
+      const pages = await Promise.all(mc.ready.map(k => getPiece(id, k).catch(() => null)));
+      let expect = mc.first;
+      pages.forEach((pg, i) => {
+        const k = mc.ready[i];
+        if (k > expect) partial = true;
+        expect = k + 1;
+        if (!pg) { partial = true; return; }
+        if (k === mc.first) title = pg.title;
+        if (pg.orig) orig = true;
+        paras.push(...pg.paragraphs);
+      });
+      if (mc.ready.length < mc.count) partial = true;
+      title = title || mc.title;
+    } else {
+      const c = await getJSON(`books/${encodeURIComponent(id)}/c${pad(n,3)}.json`);
+      title = c.title; paras = c.paragraphs; partial = mc.done < mc.parts; orig = !!(c.untranslated_parts && c.untranslated_parts.length);
+    }
+  } catch(e) { $('#main').innerHTML = '<p class="empty">الفصل ده لسه مش جاهز.</p>'; return; }
   store.set('open-pos-' + id, n);
-  const ready = m.chapters.filter(x => x.done > 0).map(x => x.n), mc = m.chapters.find(x => x.n === n) || {done: 1, parts: 1};
+  const ready = m.chapters.filter(x => chReady(m, x) > 0).map(x => x.n);
   const prev = ready.filter(x => x < n).pop(), next = ready.find(x => x > n);
   const nav = `<div class="tools"><a class="btn" href="#book/${esc(id)}">الفهرس</a><span>
     <button class="btn" data-fs="-1" aria-label="صغّر الخط">أ-</button><button class="btn" data-fs="1" aria-label="كبّر الخط">أ+</button></span></div>`;
-  $('#main').innerHTML = nav + `<article><h2>${esc(c.title || 'الفصل ' + AR(n))}</h2>
-    ${mc.done < mc.parts ? '<p class="note">الفصل ده لسه بيتحوّل. الجزء الجاهز قدامك، والباقي هينزل لوحده.</p>' : ''}
-    ${c.untranslated_parts && c.untranslated_parts.length ? '<p class="note">جزء من الفصل ده لسه بلغته الأصلية، وهيتحوّل بعدين.</p>' : ''}
-    ${c.paragraphs.map(p => `<p dir="auto">${esc(p)}</p>`).join('')}</article>
+  $('#main').innerHTML = nav + `<article><h2>${esc(title || 'الفصل ' + AR(n))}</h2>
+    ${partial ? '<p class="note">الفصل ده لسه بيتحوّل. الجزء الجاهز قدامك، والباقي هينزل لوحده.</p>' : ''}
+    ${orig ? '<p class="note">جزء من الفصل ده لسه بلغته الأصلية، وهيتحوّل بعدين.</p>' : ''}
+    ${paras.map(p => `<p dir="auto">${esc(p)}</p>`).join('')}</article>
     <div class="tools">${prev ? `<a class="btn" href="#read/${esc(id)}/${prev}">الفصل اللي فات</a>` : '<span></span>'}
     ${next ? `<a class="btn pri" href="#read/${esc(id)}/${next}">الفصل اللي بعده</a>` : `<span class="mut">${m.status === 'done' ? 'خلصت الكتاب. برافو عليك!' : 'الفصل الجاي لسه بيتحوّل.'}</span>`}</div>`;
   document.querySelectorAll('[data-fs]').forEach(b => b.addEventListener('click', () => {
@@ -157,7 +192,7 @@ async function viewWorld(){
   setTab('world');
   $('#main').innerHTML = `<p class="note">فهرس كل الكتب المجانية في Project Gutenberg. دوّر بالاسم الإنجليزي أو اسم المؤلف. اللي اتحوّل منها للعامية هتلاقي عليه زرار «اقرا بالعامية».</p>
     <form class="search" id="f"><input id="q" type="search" dir="auto" placeholder="مثلًا: Sherlock أو Dickens" aria-label="دوّر في كتب العالم"><button class="btn pri">دوّر</button></form><div id="res" class="mut"></div>`;
-  try { CATMETA = CATMETA || await getJSON('catalog/meta.json'); $('#res').textContent = `في الفهرس ${AR(CATMETA.count.toLocaleString('en'))} كتاب.`; }
+  try { CATMETA = CATMETA || await getJSON('catalog/meta.json'); $('#res').textContent = `في الفهرس ${AR(CATMETA.count.toLocaleString('en')).replace(/,/g, '٬')} كتاب.`; }
   catch(e) { $('#res').textContent = 'الفهرس لسه متبناش. هيتبني لوحده مرة في الأسبوع.'; }
   $('#f').addEventListener('submit', async e => {
     e.preventDefault();

@@ -26,6 +26,10 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
           GEMINI_FALLBACK_MODEL: ${{ vars.GEMINI_FALLBACK_MODEL }}
+          GEMMA_MODEL: ${{ vars.GEMMA_MODEL }}
+          MISTRAL_API_KEY: ${{ secrets.MISTRAL_API_KEY }}
+          MISTRAL_MODEL: ${{ vars.MISTRAL_MODEL }}
+          WORKERS: ${{ vars.WORKERS }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           OPENROUTER_MODEL: ${{ vars.OPENROUTER_MODEL }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
@@ -34,7 +38,7 @@ jobs:
           git config user.name "maktabti-bot"
           git config user.email "maktabti-bot@users.noreply.github.com"
           for round in 1 2 3 4; do
-            RUN_MINUTES=10 python -u -m engine.run | tee run.log
+            RUN_MINUTES=11 python -u -m engine.run | tee run.log
             git add books state
             if ! git diff --cached --quiet; then
               git commit -q -m "كتب جديدة $(date -u +%Y-%m-%d_%H%M)"

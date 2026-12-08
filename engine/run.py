@@ -1,5 +1,5 @@
-"""One run of the engine: keep converting the current book, piece by piece, until the time limit or the
-free daily allowance runs out. Safe to stop at any moment: progress is saved after every piece.
+"""One run of the engine: several requests at a time, over a few books side by side, until the time limit
+or the free allowances run out. Safe to stop at any moment: every finished piece is saved straight away.
 
     python -m engine.run
 """
@@ -7,8 +7,11 @@ import json
 import sys
 import time
 from collections import Counter
+from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 
 from . import chunker, config, llm, sources, store
+
+log = llm.log
 
 
 def seed_ids():
@@ -18,15 +21,13 @@ def seed_ids():
 
 
 def refill(st):
-    seen = set(st["done"]) | set(st["skipped"]) | set(st["queue"])
-    if st["current"]:
-        seen.add(st["current"]["gid"])
+    seen = set(st["done"]) | set(st["skipped"]) | set(st["queue"]) | {b["gid"] for b in st["active"]}
     fresh = [i for i in seed_ids() if i not in seen]
     while not fresh and not config.SOURCE_DIR and st["popular_page"] < 400:
         try:
             fresh = [i for i in sources.popular_ids(st["popular_page"]) if i not in seen]
         except Exception as e:
-            print("could not list popular books:", e)
+            log(f"could not list popular books: {e}")
             return
         st["popular_page"] += 1
     st["queue"].extend(fresh)
@@ -36,16 +37,18 @@ def work_path(gid):
     return config.STATE / "work" / f"g{gid}.json"
 
 
+def meta_path(bid):
+    return store.book_dir(bid) / "meta.json"
+
+
 def start_next_book(st):
-    """Take books from the queue until one is suitable. Returns the new 'current' record or None."""
-    tries = 0
-    while tries < 25:
+    """Take books from the queue until one is suitable; returns its active record or None."""
+    for _ in range(25):
         if not st["queue"]:
             refill(st)
             if not st["queue"]:
                 return None
         gid = st["queue"].pop(0)
-        tries += 1
         meta = sources.book_meta(gid)
         reason = None
         if not meta:
@@ -64,125 +67,172 @@ def start_next_book(st):
         if not reason and words < config.MIN_BOOK_WORDS:
             reason = "too short"
         if reason:
-            print(f"skip g{gid}: {reason}")
+            log(f"skip g{gid}: {reason}")
             st["skipped"].append(gid)
             continue
         bid = f"g{gid}"
-        parts = Counter(w["chapter"] for w in work)
-        titles = {w["chapter"]: w["title"] for w in work}
         store.save(work_path(gid), {"pieces": work})
+        chapters, seen = [], {}
+        for k, w in enumerate(work):
+            if w["chapter"] not in seen:
+                seen[w["chapter"]] = len(chapters)
+                chapters.append({"n": w["chapter"], "title": w["title"], "first": k, "count": 0, "ready": []})
+            chapters[seen[w["chapter"]]]["count"] += 1
         meta_out = {
-            "id": bid, "src": "gutenberg", "src_id": gid,
+            "id": bid, "format": 2, "src": "gutenberg", "src_id": gid,
             "source_url": f"https://www.gutenberg.org/ebooks/{gid}",
             "title_orig": meta.get("title", ""), "author_orig": sources.author_names(meta),
             "lang": (meta.get("languages") or ["en"])[0],
             "title": meta.get("title", ""), "author": sources.author_names(meta), "blurb": "",
-            "status": "working", "auto": True, "words": words,
-            "chapters": [{"n": n, "title": titles[n], "parts": parts[n], "done": 0} for n in sorted(parts)],
-            "chapters_total": len(parts), "chapters_done": 0, "updated": store.now_iso(),
+            "status": "working", "auto": True, "words": words, "pieces": len(work), "pieces_done": 0,
+            "chapters": chapters, "chapters_total": len(chapters), "chapters_done": 0, "updated": store.now_iso(),
         }
-        store.save(store.book_dir(bid) / "meta.json", meta_out)
+        store.save(meta_path(bid), meta_out)
         store.update_index(meta_out)
-        print(f"start g{gid}: {meta_out['title_orig']} ({words} words, {len(work)} pieces)")
-        return {"gid": gid, "id": bid, "next": 0, "pieces": len(work), "meta_done": False}
+        log(f"start {bid}: {meta_out['title_orig']} ({words} words, {len(work)} pieces)")
+        return {"gid": gid, "id": bid, "pieces": len(work), "done": [], "meta_done": False}
     return None
 
 
-def do_meta(pool, cur, meta, first_piece):
-    user = (f"اسم الكتاب: {meta['title_orig']}\nالمؤلف: {meta['author_orig']}\nلغة الأصل: {meta['lang']}\n\n"
-            f"بداية الكتاب:\n" + "\n\n".join(first_piece["paragraphs"])[:3000])
-    try:
-        out, _ = pool.ask(llm.META_SYSTEM, user)
+def convert(pool, kind, book, k, piece, meta):
+    """Runs in a worker thread: returns (book, k, result, provider)."""
+    if kind == "meta":
+        user = (f"اسم الكتاب: {meta['title_orig']}\nالمؤلف: {meta['author_orig']}\nلغة الأصل: {meta['lang']}\n\n"
+                "بداية الكتاب:\n" + "\n\n".join(piece["paragraphs"])[:3000])
+        try:
+            out, prov = pool.ask(llm.META_SYSTEM, user)
+            return book, k, out, prov
+        except llm.Rejected:
+            return book, k, {}, "-"
+    head = f"عنوان الفصل في الأصل: {piece['title'] or '(من غير عنوان)'}"
+    user = head + "\n\n" + "\n\n".join(piece["paragraphs"])
+    last = ""
+    for _ in range(3):  # a refused or garbled answer is retried, usually by another model
+        try:
+            out, prov = pool.ask(llm.SYSTEM, user)
+            paras = [str(p).strip() for p in (out.get("paragraphs") or []) if str(p).strip()]
+            if paras and len(" ".join(paras)) > 0.25 * len(" ".join(piece["paragraphs"])):
+                return book, k, {"title": str(out.get("title") or "").strip(), "paragraphs": paras}, prov
+            last = "answer too short"
+        except llm.Rejected as e:
+            last = str(e)
+    log(f"{book['id']} piece {k} kept in the original language: {last[:160]}")
+    return book, k, {"title": "", "paragraphs": piece["paragraphs"], "orig": True}, "-"
+
+
+def apply_meta(meta, out):
+    if out:
         meta["title"] = str(out.get("title") or meta["title_orig"])[:200]
         meta["author"] = str(out.get("author") or meta["author_orig"])[:200]
         meta["blurb"] = str(out.get("blurb") or "")[:600]
-    except llm.Rejected as e:
-        print("meta rejected:", e)
-    cur["meta_done"] = True
 
 
-def do_piece(pool, cur, meta, piece):
-    head = f"عنوان الفصل في الأصل: {piece['title'] or '(من غير عنوان)'}"
-    user = head + "\n\n" + "\n\n".join(piece["paragraphs"])
-    untranslated = False
-    try:
-        out, prov = pool.ask(llm.SYSTEM, user)
-        paras = [str(p).strip() for p in (out.get("paragraphs") or []) if str(p).strip()]
-        if not paras:
-            raise llm.Rejected("empty")
-        title = str(out.get("title") or "").strip()
-    except llm.Rejected as e:
-        print(f"piece {cur['next']} kept in the original language: {e}")
-        paras, title, untranslated, prov = piece["paragraphs"], "", True, "-"
-
-    n = piece["chapter"]
-    cpath = store.book_dir(meta["id"]) / f"c{n:03d}.json"
-    ch = store.load(cpath, {"n": n, "title": "", "paragraphs": [], "untranslated_parts": []})
-    if piece["part"] == 1:
-        ch["title"] = title or piece["title"]
-        ch["title_orig"] = piece["title"]
-    ch["paragraphs"].extend(paras)
-    if untranslated:
-        ch["untranslated_parts"].append(piece["part"])
-    store.save(cpath, ch)
-
+def apply_piece(meta, book, k, piece, out, prov):
+    page = {"k": k, "chapter": piece["chapter"], "part": piece["part"], "title": out["title"] or piece["title"],
+            "paragraphs": out["paragraphs"], "orig": bool(out.get("orig")), "by": prov}
+    store.save_gz(store.book_dir(book["id"]) / f"p{k:04d}.json.gz", page)
+    book["done"].append(k)
     for c in meta["chapters"]:
-        if c["n"] == n:
-            c["done"] += 1
-            if piece["part"] == 1 and ch["title"]:
-                c["title"] = ch["title"]
-    meta["chapters_done"] = sum(1 for c in meta["chapters"] if c["done"] >= c["parts"])
+        if c["first"] <= k < c["first"] + c["count"]:
+            c["ready"] = sorted(set(c["ready"]) | {k})
+            if k == c["first"] and out["title"]:
+                c["title"] = out["title"]
+    meta["pieces_done"] = len(book["done"])
+    meta["chapters_done"] = sum(1 for c in meta["chapters"] if len(c["ready"]) >= c["count"])
     meta["updated"] = store.now_iso()
-    cur["next"] += 1
-    return prov
 
 
 def main():
     providers = config.active_providers()
     if not providers:
-        print("No AI key found. Add GEMINI_API_KEY in the repository Secrets (see README). Nothing to do.")
+        log("No AI key found. Add GEMINI_API_KEY in the repository Secrets (see README). Nothing to do.")
         return 0
     st = store.load_state()
+    if st.get("current"):  # state from the older one-book engine
+        st["queue"].insert(0, st["current"]["gid"])
+        st["current"] = None
     pool = llm.Pool(providers, st["used"])
+    log("providers: " + ", ".join(f"{p['name']} ({p['models'][0]})" for p in providers))
     deadline = time.time() + config.RUN_MINUTES * 60
-    pieces_done = 0
-    try:
-        while time.time() < deadline:
-            if not st["current"]:
-                st["current"] = start_next_book(st)
-                store.save_state(st)
-                if not st["current"]:
-                    print("queue is empty: nothing left to convert")
-                    break
-            cur = st["current"]
-            work = store.load(work_path(cur["gid"]), None)
-            meta = store.load(store.book_dir(cur["id"]) / "meta.json", None)
-            if not work or not meta:  # work file lost: start the book again
-                print(f"restarting g{cur['gid']}")
-                st["queue"].insert(0, cur["gid"])
-                st["current"] = None
-                continue
-            if not cur["meta_done"]:
-                do_meta(pool, cur, meta, work["pieces"][0])
-            prov = do_piece(pool, cur, meta, work["pieces"][cur["next"]])
-            pieces_done += 1
-            st["total_requests"] += 1
-            if cur["next"] >= cur["pieces"]:
-                meta["status"] = "done"
-                st["done"].append(cur["gid"])
-                st["current"] = None
-                work_path(cur["gid"]).unlink(missing_ok=True)
-                print(f"finished {meta['id']}: {meta['title']}")
-            store.save(store.book_dir(meta["id"]) / "meta.json", meta)
-            store.update_index(meta)
+    works, metas, inflight = {}, {}, {}
+    done_now, stop, queue_empty = 0, False, False
+
+    def load_book(b):
+        if b["id"] not in works:
+            works[b["id"]] = store.load(work_path(b["gid"]), None)
+            metas[b["id"]] = store.load(meta_path(b["id"]), None)
+        return works[b["id"]] and metas[b["id"]]
+
+    def next_job():
+        nonlocal queue_empty
+        busy = {(bid, k) for (bid, k) in inflight.values()}
+        for b in st["active"]:
+            if not load_book(b):
+                log(f"restarting {b['id']}")
+                st["active"].remove(b)
+                st["queue"].insert(0, b["gid"])
+                return next_job()
+            if not b["meta_done"] and (b["id"], "meta") not in busy:
+                return b, "meta", None
+            left = [k for k in range(b["pieces"]) if k not in b["done"] and (b["id"], k) not in busy]
+            if left:
+                return b, "piece", left[0]
+        if len(st["active"]) < config.ACTIVE_BOOKS and not queue_empty:
+            nb = start_next_book(st)
             store.save_state(st)
-            print(f"{meta['id']} piece {cur['next'] if st['current'] else 'last'} via {prov}")
-    except llm.Exhausted as e:
-        print("stopping:", e)
+            if nb:
+                st["active"].append(nb)
+                return next_job()
+            queue_empty = True
+        return None
+
+    with ThreadPoolExecutor(max_workers=config.WORKERS) as ex:
+        while True:
+            while not stop and len(inflight) < config.WORKERS and time.time() < deadline:
+                job = next_job()
+                if not job:
+                    break
+                b, kind, k = job
+                piece = works[b["id"]]["pieces"][k if k is not None else 0]
+                f = ex.submit(convert, pool, kind, b, k, piece, metas[b["id"]])
+                inflight[f] = (b["id"], "meta" if kind == "meta" else k)
+            if not inflight:
+                break
+            finished, _ = wait(list(inflight), timeout=30, return_when=FIRST_COMPLETED)
+            for f in finished:
+                inflight.pop(f)
+                try:
+                    b, k, out, prov = f.result()
+                except llm.Exhausted as e:
+                    if not stop:
+                        log(f"stopping: {e}")
+                    stop = True
+                    continue
+                meta = metas[b["id"]]
+                if k is None:
+                    apply_meta(meta, out)
+                    b["meta_done"] = True
+                else:
+                    apply_piece(meta, b, k, works[b["id"]]["pieces"][k], out, prov)
+                    done_now += 1
+                    st["total_requests"] += 1
+                    if len(b["done"]) >= b["pieces"]:
+                        meta["status"] = "done"
+                        st["done"].append(b["gid"])
+                        st["active"].remove(b)
+                        work_path(b["gid"]).unlink(missing_ok=True)
+                        log(f"finished {b['id']}: {meta['title']}")
+                store.save(meta_path(b["id"]), meta)
+                store.update_index(meta)
+                store.save_state(st)
+            if time.time() >= deadline:
+                stop = True
     store.save_state(st)
-    store.save(config.STATE / "last_run.json", {"at": store.now_iso(), "pieces": pieces_done,
-                                                 "used_today": st["used"], "books_done": len(st["done"])})
-    print(f"run finished: {pieces_done} pieces, used today: {st['used']}")
+    store.save(config.STATE / "last_run.json", {"at": store.now_iso(), "pieces": done_now, "used_today": st["used"],
+                                                 "books_done": len(st["done"]), "active": [b["id"] for b in st["active"]]})
+    if queue_empty and not st["active"]:
+        log("queue is empty: nothing left to convert")
+    log(f"run finished: {done_now} pieces, used today: {st['used']}")
     return 0
 
 

@@ -1,6 +1,7 @@
 """Reading and writing the engine's files. Every write goes to a temp file first, so a run that is
 stopped halfway never leaves a broken file behind."""
 import datetime
+import gzip
 import json
 import os
 from zoneinfo import ZoneInfo
@@ -19,6 +20,14 @@ def save(path, data):
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(path.suffix + ".tmp")
     tmp.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    os.replace(tmp, path)
+
+
+def save_gz(path, data):
+    """Book pages are stored gzip-compressed: Arabic text shrinks to about a third, so the free site holds 3x more books."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp.write_bytes(gzip.compress(json.dumps(data, ensure_ascii=False, separators=(",", ":")).encode(), mtime=0))
     os.replace(tmp, path)
 
 
@@ -41,7 +50,7 @@ def load_state():
     st.setdefault("queue", [])
     st.setdefault("done", [])
     st.setdefault("skipped", [])
-    st.setdefault("current", None)
+    st.setdefault("active", [])
     st.setdefault("popular_page", 1)
     st.setdefault("total_requests", 0)
     if st["day"] != today_pacific():
@@ -62,7 +71,8 @@ def update_index(meta):
     idx_path = config.BOOKS / "index.json"
     idx = load(idx_path, {"books": []})
     row = {k: meta.get(k) for k in ("id", "title", "author", "title_orig", "author_orig", "lang", "status",
-                                     "chapters_done", "chapters_total", "updated", "blurb")}
+                                     "chapters_done", "chapters_total", "updated", "blurb",
+                                     "pieces", "pieces_done", "format")}
     idx["books"] = [b for b in idx["books"] if b["id"] != meta["id"]] + [row]
     idx["books"].sort(key=lambda b: b.get("updated") or "", reverse=True)
     idx["count_done"] = sum(1 for b in idx["books"] if b.get("status") == "done")

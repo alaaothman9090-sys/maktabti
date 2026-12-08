@@ -1,12 +1,12 @@
-"""Talking to free AI models. Each provider has a daily allowance; when it runs out we move to the next one,
-and when all are used up the run ends and continues the next day."""
+"""Talking to free AI models. Several requests run at once; each provider keeps its own pace and daily
+allowance, and every request goes to whichever provider has the next free slot. When all of them are
+used up or busy, the run ends and the next hourly run continues."""
 import json
 import re
+import threading
 import time
 import urllib.error
 import urllib.request
-
-from . import config
 
 SYSTEM = """أنت مترجم أدبي محترف. مهمتك تحويل النص اللي هيوصلك (بأي لغة) لعامية مصرية بسيطة وسلسة، يفهمها أي مصري.
 القواعد:
@@ -22,14 +22,14 @@ META_SYSTEM = """أنت محرر كتب مصري. هيوصلك اسم كتاب �
 
 
 class Exhausted(Exception):
-    """This provider has no requests left today."""
+    """No provider can take a request right now."""
 
 
 class Rejected(Exception):
     """The model refused or returned something unusable for this piece."""
 
 
-def _post(url, body, headers, timeout=180):
+def _post(url, body, headers, timeout=240):
     req = urllib.request.Request(url, data=json.dumps(body).encode(), headers={"Content-Type": "application/json", **headers})
     with urllib.request.urlopen(req, timeout=timeout) as r:
         return json.loads(r.read().decode())
@@ -44,25 +44,30 @@ def parse_json(text):
         m = re.search(r"\{.*\}", text, re.S)
         if not m:
             raise Rejected("no json in answer")
-        return json.loads(m.group(0))
+        try:
+            return json.loads(m.group(0))
+        except json.JSONDecodeError as e:
+            raise Rejected(f"broken json: {e}")
 
 
-def call_gemini(p, system, user):
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/{p['model']}:generateContent"
-    body = {
-        "systemInstruction": {"parts": [{"text": system}]},
-        "contents": [{"role": "user", "parts": [{"text": user}]}],
-        "generationConfig": {"temperature": 0.6, "responseMimeType": "application/json"},
-    }
+def call_gemini(p, model, system, user):
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+    if p["kind"] == "gemma":  # Gemma takes no separate system instruction and no JSON mode
+        body = {"contents": [{"role": "user", "parts": [{"text": system + "\n\n---\n\n" + user}]}],
+                "generationConfig": {"temperature": 0.6}}
+    else:
+        body = {"systemInstruction": {"parts": [{"text": system}]},
+                "contents": [{"role": "user", "parts": [{"text": user}]}],
+                "generationConfig": {"temperature": 0.6, "responseMimeType": "application/json"}}
     data = _post(url, body, {"x-goog-api-key": p["key"]})
     cands = data.get("candidates") or []
     if not cands or not cands[0].get("content"):
-        raise Rejected(f"blocked: {data.get('promptFeedback') or cands[:1]}")
+        raise Rejected(f"blocked: {str(data.get('promptFeedback') or cands[:1])[:200]}")
     return "".join(part.get("text", "") for part in cands[0]["content"].get("parts", []))
 
 
-def call_openai(p, system, user):
-    body = {"model": p["model"], "temperature": 0.6,
+def call_openai(p, model, system, user):
+    body = {"model": model, "temperature": 0.6,
             "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]}
     data = _post(p["base"] + "/chat/completions", body, {"Authorization": f"Bearer {p['key']}"})
     try:
@@ -71,80 +76,110 @@ def call_openai(p, system, user):
         raise Rejected(f"bad answer: {str(data)[:200]}")
 
 
-def call_mock(p, system, user):
+def call_mock(p, model, system, user):
+    time.sleep(0.05)
     if system is META_SYSTEM:
         return json.dumps({"title": "كتاب تجريبي", "author": "مؤلف تجريبي", "blurb": "ده وصف تجريبي للكتاب. للاختبار بس."}, ensure_ascii=False)
     paras = [l for l in user.split("\n\n") if l.strip()][1:]
-    return json.dumps({"title": "فصل تجريبي", "paragraphs": [f"[عامية تجريبية] {x[:60]}" for x in paras]}, ensure_ascii=False)
+    return json.dumps({"title": "فصل تجريبي", "paragraphs": [f"[عامية تجريبية {p['name']}] {x[:60]}" for x in paras]}, ensure_ascii=False)
 
 
-CALLERS = {"gemini": call_gemini, "openai": call_openai, "mock": call_mock}
+CALLERS = {"gemini": call_gemini, "gemma": call_gemini, "openai": call_openai, "mock": call_mock}
+
+
+def log(msg):
+    print(msg, flush=True)
 
 
 class Pool:
-    """Uses providers in order, respecting each one's per-minute pace and daily allowance."""
+    """Thread-safe: many workers can call ask() at once."""
 
     def __init__(self, providers, used):
         self.providers = providers
         self.used = used            # {"gemini": 120, ...} for today, saved in the state file
-        self.last = {}
+        self.next_slot = {}
         self.dead = set()
-        self.fails = {}
-        self.busy = {}
+        self.fails, self.busy = {}, {}
+        self.model_i = {p["name"]: 0 for p in providers}
+        self.lock = threading.Lock()
 
-    def _fail(self, name):
-        self.fails[name] = self.fails.get(name, 0) + 1
-        if self.fails[name] >= 5:
-            print(f"[{name}] too many errors, skipping it for this run")
-            self.dead.add(name)
-
-    def available(self):
+    def _live(self):
         return [p for p in self.providers if p["name"] not in self.dead and self.used.get(p["name"], 0) < p["daily"]]
+
+    def _reserve(self):
+        """Pick the provider whose next free slot comes first, and book that slot."""
+        with self.lock:
+            live = self._live()
+            if not live:
+                raise Exhausted("no free model available right now (busy, or today's allowance is used); "
+                                "the next hourly run will continue")
+            now = time.time()
+            p = min(live, key=lambda q: self.next_slot.get(q["name"], 0))
+            slot = max(now, self.next_slot.get(p["name"], 0))
+            self.next_slot[p["name"]] = slot + 60.0 / max(1, p["rpm"])
+            self.used[p["name"]] = self.used.get(p["name"], 0) + 1
+            model = p["models"][min(self.model_i[p["name"]], len(p["models"]) - 1)]
+            return p, model, slot - now
+
+    def _count(self, table, name, limit, why):
+        with self.lock:
+            table[name] = table.get(name, 0) + 1
+            if table[name] >= limit and name not in self.dead:
+                log(f"[{name}] {why}, not using it for the rest of this run")
+                self.dead.add(name)
+            return table[name]
 
     def ask(self, system, user):
         while True:
-            live = self.available()
-            if not live:
-                raise Exhausted("no free model available right now (busy, or today's allowance is used); the next hourly run will continue")
-            p = live[0]
-            gap = 60.0 / max(1, p["rpm"])
-            wait = self.last.get(p["name"], 0) + gap - time.time()
+            p, model, wait = self._reserve()
             if wait > 0:
                 time.sleep(wait)
-            self.last[p["name"]] = time.time()
-            self.used[p["name"]] = self.used.get(p["name"], 0) + 1
+            name = p["name"]
             try:
-                return parse_json(CALLERS[p["kind"]](p, system, user)), p["name"]
+                return parse_json(CALLERS[p["kind"]](p, model, system, user)), f"{name}:{model}"
             except urllib.error.HTTPError as e:
-                msg = e.read().decode(errors="replace")[:400]
-                print(f"[{p['name']}] HTTP {e.code}: {' '.join(msg.split())[:240]}", flush=True)
+                msg = " ".join(e.read().decode(errors="replace").split())[:240]
+                log(f"[{name}:{model}] HTTP {e.code}: {msg}")
+                low = msg.lower()
+                if e.code in (400, 404) and ("model" in low and ("not found" in low or "not supported" in low or "does not exist" in low or "invalid" in low)):
+                    with self.lock:
+                        self.used[name] -= 1
+                        self.model_i[name] += 1
+                        if self.model_i[name] >= len(p["models"]):
+                            log(f"[{name}] none of its model names work")
+                            self.dead.add(name)
+                    continue
                 if e.code == 429:
-                    if "per day" in msg.lower() or "perday" in msg.lower() or "daily" in msg.lower():
-                        print(f"[{p['name']}] daily allowance finished")
-                        self.dead.add(p["name"])
-                    else:
-                        self._fail(p["name"])
-                        delay = re.search(r'"retryDelay":\s*"(\d+)', msg)
-                        time.sleep(int(delay.group(1)) + 1 if delay else 30)
+                    with self.lock:
+                        self.used[name] -= 1
+                    if "per day" in low or "perday" in low or "daily" in low or "per_day" in low:
+                        log(f"[{name}] today's allowance is finished")
+                        with self.lock:
+                            self.dead.add(name)
+                        continue
+                    n = self._count(self.fails, name, 8, "too many rate-limit replies")
+                    d = re.search(r'"retryDelay":\s*"(\d+)', msg)
+                    with self.lock:
+                        self.next_slot[name] = time.time() + (int(d.group(1)) + 1 if d else 20 * n)
                     continue
-                if e.code in (401, 403, 404):
-                    print(f"[{p['name']}] cannot be used ({e.code}): {msg}")
-                    self.dead.add(p["name"])
+                if e.code in (401, 403):
+                    with self.lock:
+                        self.dead.add(name)
                     continue
-                if e.code >= 500:  # model busy: not counted against the allowance; wait longer each time
-                    self.used[p["name"]] -= 1
-                    self.busy[p["name"]] = self.busy.get(p["name"], 0) + 1
-                    if self.busy[p["name"]] >= 6:
-                        print(f"[{p['name']}] busy for now, moving on", flush=True)
-                        self.dead.add(p["name"])
-                    else:
-                        time.sleep(min(240, 15 * 2 ** self.busy[p["name"]]))
+                if e.code >= 500:  # busy: not counted, and the provider rests a little longer each time
+                    with self.lock:
+                        self.used[name] -= 1
+                    n = self._count(self.busy, name, 8, "busy for now")
+                    with self.lock:
+                        self.next_slot[name] = time.time() + min(240, 15 * 2 ** n)
                     continue
                 raise Rejected(f"http {e.code}: {msg}")
-            except (urllib.error.URLError, TimeoutError) as e:
-                print(f"[{p['name']}] network: {e}")
-                self._fail(p["name"])
-                time.sleep(15)
+            except (urllib.error.URLError, TimeoutError, ConnectionError) as e:
+                log(f"[{name}] network: {e}")
+                with self.lock:
+                    self.used[name] -= 1
+                self._count(self.fails, name, 8, "too many network errors")
+                time.sleep(10)
                 continue
-            except (json.JSONDecodeError, Rejected) as e:
-                raise Rejected(str(e))
+            except Rejected as e:
+                raise Rejected(f"{name}:{model}: {e}")
