@@ -4,12 +4,14 @@ the app loads only when someone searches.
     python -m engine.build_catalog [path/to/pg_catalog.csv]
 """
 import csv
+import gzip
 import io
 import sys
 
 from . import config, sources, store
 
-CSV_URL = "https://www.gutenberg.org/cache/epub/feeds/pg_catalog.csv"
+CSV_URLS = ["https://www.gutenberg.org/cache/epub/feeds/pg_catalog.csv.gz",
+            "https://www.gutenberg.org/cache/epub/feeds/pg_catalog.csv"]
 SHARD = 6000
 
 
@@ -22,8 +24,20 @@ def short_author(a):
     return parts[0]
 
 
+def download():
+    last = None
+    for url in CSV_URLS:
+        try:
+            data = sources.http_get(url, binary=True)
+            return (gzip.decompress(data) if url.endswith(".gz") else data).decode("utf-8", errors="replace")
+        except Exception as e:
+            print("catalog source failed:", url, e)
+            last = e
+    raise RuntimeError(f"no catalog source worked: {last}")
+
+
 def main(argv):
-    raw = open(argv[1], encoding="utf-8").read() if len(argv) > 1 else sources.http_get(CSV_URL)
+    raw = open(argv[1], encoding="utf-8").read() if len(argv) > 1 else download()
     rows = []
     for r in csv.DictReader(io.StringIO(raw)):
         if r.get("Type") != "Text":
