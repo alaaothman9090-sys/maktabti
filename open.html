@@ -125,8 +125,8 @@ async function viewBook(id){
     ${m.blurb ? `<p>${esc(m.blurb)}</p>` : ''}
     <p class="note" style="margin:10px 0 0">تحويل آلي للعامية من ${esc(LANG[m.lang] || m.lang)}، ممكن يكون فيه أخطاء. <a href="${esc(m.source_url)}" target="_blank" rel="noopener" style="color:inherit">الأصل على Project Gutenberg</a></p>
     ${pos ? `<div class="row"><a class="btn pri" href="#read/${esc(id)}/${pos}">كمّل من الفصل ${AR(pos)}</a></div>` : ''}</div>
-    <ul class="chapters">${m.chapters.map(c => c.done >= c.parts
-      ? `<li><a href="#read/${esc(id)}/${c.n}"><b>${esc(c.title || 'الفصل ' + AR(c.n))}</b><span class="mut" style="padding:0">${AR(c.n)}</span></a></li>`
+    <ul class="chapters">${m.chapters.map(c => c.done > 0
+      ? `<li><a href="#read/${esc(id)}/${c.n}"><b>${esc(c.title || 'الفصل ' + AR(c.n))}</b><span class="mut" style="padding:0">${c.done < c.parts ? 'جزء منه جاهز' : AR(c.n)}</span></a></li>`
       : `<li><span>${esc(c.title || 'الفصل ' + AR(c.n))}<small>لسه بيتحوّل</small></span></li>`).join('')}</ul>`;
 }
 
@@ -136,11 +136,12 @@ async function viewRead(id, n){
   try { [m, c] = await Promise.all([getJSON(`books/${encodeURIComponent(id)}/meta.json`, true), getJSON(`books/${encodeURIComponent(id)}/c${String(n).padStart(3,'0')}.json`)]); }
   catch(e) { $('#main').innerHTML = '<p class="empty">الفصل ده لسه مش جاهز.</p>'; return; }
   store.set('open-pos-' + id, n);
-  const ready = m.chapters.filter(x => x.done >= x.parts).map(x => x.n);
+  const ready = m.chapters.filter(x => x.done > 0).map(x => x.n), mc = m.chapters.find(x => x.n === n) || {done: 1, parts: 1};
   const prev = ready.filter(x => x < n).pop(), next = ready.find(x => x > n);
   const nav = `<div class="tools"><a class="btn" href="#book/${esc(id)}">الفهرس</a><span>
     <button class="btn" data-fs="-1" aria-label="صغّر الخط">أ-</button><button class="btn" data-fs="1" aria-label="كبّر الخط">أ+</button></span></div>`;
   $('#main').innerHTML = nav + `<article><h2>${esc(c.title || 'الفصل ' + AR(n))}</h2>
+    ${mc.done < mc.parts ? '<p class="note">الفصل ده لسه بيتحوّل. الجزء الجاهز قدامك، والباقي هينزل لوحده.</p>' : ''}
     ${c.untranslated_parts && c.untranslated_parts.length ? '<p class="note">جزء من الفصل ده لسه بلغته الأصلية، وهيتحوّل بعدين.</p>' : ''}
     ${c.paragraphs.map(p => `<p dir="auto">${esc(p)}</p>`).join('')}</article>
     <div class="tools">${prev ? `<a class="btn" href="#read/${esc(id)}/${prev}">الفصل اللي فات</a>` : '<span></span>'}

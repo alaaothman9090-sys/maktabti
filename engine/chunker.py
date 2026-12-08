@@ -9,6 +9,7 @@ HEADING = re.compile(
     r"|^(?:[ivxlcdm]+|\d+)\.?$|^(?:الفصل|الباب)\s.*$",
     re.I,
 )
+CAPS = re.compile(r"^(?:(?:[IVXLC]+|\d+)\.\s+)?(?:ADVENTURE\s+[IVXLC]+\.\s+)?[A-Z][A-Z0-9 ,;:'’\-—&]{2,60}\.?$")
 
 
 def paragraphs(text):
@@ -22,7 +23,10 @@ def paragraphs(text):
 
 
 def is_heading(p):
-    return len(p) < 80 and bool(HEADING.match(p.strip()))
+    p = p.strip()
+    if len(p) >= 80:
+        return False
+    return bool(HEADING.match(p)) or (bool(CAPS.match(p)) and len(p.split()) >= 2)
 
 
 def words(s):
@@ -31,12 +35,18 @@ def words(s):
 
 def chapters(text):
     """[(title, [paragraph, ...]), ...]. Text before the first heading becomes an opening section."""
-    result, title, body = [], "", []
+    result, title, body, story = [], "", [], ""
     for p in paragraphs(text):
         if is_heading(p):
+            numeral = bool(re.match(r"^(?:[ivxlcdm]+|\d+)\.?$", p.strip(), re.I))
+            if not numeral:
+                story = p
             if body:
                 result.append((title, body))
-            title, body = p, []
+                title = f"{story} — {p}" if numeral and story else p
+            else:  # two headings in a row ("I. A SCANDAL IN BOHEMIA" then "I.") belong together
+                title = f"{title} — {p}" if title else p
+            body = []
             continue
         # a short line right after a heading is usually the chapter's name ("CHAPTER I." + "The Beginning")
         if title and not body and len(p) < 70 and not p.endswith((".", "!", "?", '"')):

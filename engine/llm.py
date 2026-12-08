@@ -116,6 +116,7 @@ class Pool:
                 return parse_json(CALLERS[p["kind"]](p, system, user)), p["name"]
             except urllib.error.HTTPError as e:
                 msg = e.read().decode(errors="replace")[:400]
+                print(f"[{p['name']}] HTTP {e.code}: {' '.join(msg.split())[:240]}", flush=True)
                 if e.code == 429:
                     if "per day" in msg.lower() or "perday" in msg.lower() or "daily" in msg.lower():
                         print(f"[{p['name']}] daily allowance finished")
