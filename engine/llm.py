@@ -90,6 +90,7 @@ class Pool:
         self.last = {}
         self.dead = set()
         self.fails = {}
+        self.busy = {}
 
     def _fail(self, name):
         self.fails[name] = self.fails.get(name, 0) + 1
@@ -104,7 +105,7 @@ class Pool:
         while True:
             live = self.available()
             if not live:
-                raise Exhausted("all free allowances used for today")
+                raise Exhausted("no free model available right now (busy, or today's allowance is used); the next hourly run will continue")
             p = live[0]
             gap = 60.0 / max(1, p["rpm"])
             wait = self.last.get(p["name"], 0) + gap - time.time()
@@ -130,9 +131,14 @@ class Pool:
                     print(f"[{p['name']}] cannot be used ({e.code}): {msg}")
                     self.dead.add(p["name"])
                     continue
-                if e.code >= 500:
-                    self._fail(p["name"])
-                    time.sleep(20)
+                if e.code >= 500:  # model busy: not counted against the allowance; wait longer each time
+                    self.used[p["name"]] -= 1
+                    self.busy[p["name"]] = self.busy.get(p["name"], 0) + 1
+                    if self.busy[p["name"]] >= 6:
+                        print(f"[{p['name']}] busy for now, moving on", flush=True)
+                        self.dead.add(p["name"])
+                    else:
+                        time.sleep(min(240, 15 * 2 ** self.busy[p["name"]]))
                     continue
                 raise Rejected(f"http {e.code}: {msg}")
             except (urllib.error.URLError, TimeoutError) as e:

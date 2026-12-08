@@ -40,6 +40,14 @@ PROVIDERS = [
         "daily": env_int("GEMINI_DAILY", 450),
         "rpm": env_int("GEMINI_RPM", 8),
     },
+    {   # same free key, second model: used when the first one is busy
+        "name": "gemini2",
+        "kind": "gemini",
+        "key": env("GEMINI_API_KEY"),
+        "model": env("GEMINI_FALLBACK_MODEL", "gemini-flash-latest"),
+        "daily": env_int("GEMINI2_DAILY", 18),
+        "rpm": env_int("GEMINI2_RPM", 4),
+    },
     {
         "name": "openrouter",
         "kind": "openai",
