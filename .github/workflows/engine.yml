@@ -21,7 +21,7 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
-      - name: Convert books
+      - name: Convert books, saving every 10 minutes
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
@@ -29,15 +29,15 @@ jobs:
           OPENROUTER_MODEL: ${{ vars.OPENROUTER_MODEL }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           GROQ_MODEL: ${{ vars.GROQ_MODEL }}
-          RUN_MINUTES: "45"
-        run: python -m engine.run
-      - name: Save the new pages
-        if: always()
         run: |
           git config user.name "maktabti-bot"
           git config user.email "maktabti-bot@users.noreply.github.com"
-          git add books state
-          if git diff --cached --quiet; then echo "nothing new"; exit 0; fi
-          git commit -m "كتب جديدة $(date -u +%Y-%m-%d_%H%M)"
-          for i in 1 2 3 4 5; do git pull --rebase --autostash && git push && exit 0; sleep $((i*5)); done
-          exit 1
+          for round in 1 2 3 4; do
+            RUN_MINUTES=10 python -m engine.run | tee run.log
+            git add books state
+            if ! git diff --cached --quiet; then
+              git commit -q -m "كتب جديدة $(date -u +%Y-%m-%d_%H%M)"
+              for i in 1 2 3 4 5; do git pull -q --rebase --autostash && git push -q && break; sleep $((i*5)); done
+            fi
+            if grep -qE "stopping:|queue is empty|No AI key" run.log; then break; fi
+          done
