@@ -3,18 +3,20 @@
 Brief: `docs/prompts/claude-code-reboot.md`. Coordination: `docs/COORDINATION.md` (from phase 4).
 
 ## Current phase
-**2 — Reinvention.** Round 1 (`docs/CONCEPTS.md`) rejected by owner: «مش عايز مكتبة خالص، عايز تغيير جذري، 3D وأنيميشن وأفكار خارج الصندوق». Round 2 (`docs/CONCEPTS-2.md`) rejected too: «غيّر أكتر خالص، استخدم سكيلز وبلجنز». Round 3 → `docs/CONCEPTS-3.md` (critical-thinking skill + 4 parallel ideation agents, 32 ideas → 6 families → recommend «اقلب»: real-world games, phone as instrument). Building an interactive teaser, then asking the owner.
+**3 — Foundations, then 4 — Build.** The owner chose round 3's direction and asked for more: «الأوضة والجنينة والحارة كانوا حلوين، عايز ألوان مود زمان، وكتب بأغلفة زمان، والـ3D كان وحش». The concept became **«زمان»** (`docs/VISION.md`, `docs/BRANCHES.md`): an old Cairo alley in 3D where each shop is a place.
 
 ## Done
+- Phase 3 core (2026-12-08): `app/` shell, design tokens and components (paper, ticket buttons, stamps, iris curtain), core modules, place contract (`docs/ARCHITECTURE.md`), SW scoped to /app/, packs with a hold list (`tools/build_packs.py`, 118 items held), precache list, Playwright smoke tests (12 pass), `pr-check.yml`, AGENTS.md pointed at app/.
+- Hub «الحارة» in 3D: street-level walk, real time of day (عصر/مغرب/ليل), ~35k triangles per pass on `high`, 2D fallback.
+- Phase 2 → `docs/VISION.md`, `docs/BRANCHES.md` (concept «زمان»).
 - Phase 2 diverge/converge → `docs/CONCEPTS.md` (5 concepts, scored; recommend سكة + ديوان share loop).
 - Phase 1 audit → `docs/AUDIT.md` (15 ranked problems, evidence, labels, confidence, lens).
 
 ## Doing
-- Interactive teaser of «اقلب» published (private to owner): https://claude.ai/artifact/ANJLtB8vFNwwPG74W59FhF (source kept in session scratchpad; uses cdnjs three r128 only because it is a claude.ai artifact, not the app). **Asked owner: نمشي بـ«اقلب»؟**
+- ADRs, BACKLOG, COORDINATION; then branch subagents (books, room, café, workshop) and the first Codex task (garden).
 
 ## Next
-- `docs/VISION.md`, `docs/BRANCHES.md` after the owner picks.
-- Phase 3 foundations.
+- Publish at `/maktabti/app/` (it is live as soon as main has it; the old root is untouched). Final report.
 
 ## Blockers / decisions waiting on the owner
 - Engine fixes that need approval (audit #5, #7, #14): Gutenberg mirror, no work files in git, Egypt life+50 check.

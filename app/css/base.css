@@ -1,0 +1,73 @@
+/* «زمان» base and shared components. Branch stylesheets add their own rules under their own class
+   prefix (.room-*, .cafe-*, ...) and never restyle these. */
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--night);color:var(--ink);font:var(--fs-body)/1.6 var(--f-ui);overflow:hidden;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+h1,h2,h3{font-family:var(--f-poster);font-weight:400;line-height:1.1;margin:0;text-wrap:balance}
+button,input,textarea,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--mustard);outline-offset:3px}
+.skip{position:absolute;inset-inline-start:8px;top:-60px;z-index:100;background:var(--paper);padding:8px 14px;border-radius:var(--r-2)}
+.skip:focus{top:8px}
+
+/* layers: #stage holds the shared 3D canvas, #view holds the current place, overlays sit on top */
+#stage{position:fixed;inset:0;z-index:0}
+#stage canvas{display:block;width:100%;height:100%;touch-action:none}
+#view{position:fixed;inset:0;z-index:2;overflow:hidden;outline:none}
+#view.scroll{overflow-y:auto;-webkit-overflow-scrolling:touch}
+.grain{position:fixed;inset:-50px;z-index:40;pointer-events:none;background-image:var(--noise);opacity:.10}
+.vignette{position:fixed;inset:0;z-index:39;pointer-events:none;background:radial-gradient(120% 90% at 50% 45%,transparent 55%,rgba(30,18,10,.45) 100%)}
+
+/* paper: the surface for everything readable */
+.paper{background-color:var(--paper);background-image:var(--foxing),linear-gradient(180deg,rgba(255,255,255,.25),rgba(0,0,0,.04)),var(--noise);color:var(--ink);border-radius:var(--r-2);box-shadow:var(--shade-2)}
+.paper.edge{border:var(--line-2);outline:6px solid var(--paper);outline-offset:-12px}
+
+/* the place header: a printed sign with a «back to the alley» ticket */
+.place{position:absolute;inset:0;display:flex;flex-direction:column}
+.place-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(10px + var(--safe-t)) var(--pad) 10px;color:var(--paper)}
+.place-head h1{font-size:var(--fs-2);text-shadow:2px 3px 0 rgba(0,0,0,.25)}
+.place-body{flex:1;overflow-y:auto;padding:0 var(--pad) calc(24px + var(--safe-b))}
+
+/* buttons look like printed tickets */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 18px;border:0;border-radius:var(--r-1);background:var(--paper);color:var(--ink);font-weight:700;cursor:pointer;box-shadow:var(--shade);position:relative;transition:transform var(--t-1) var(--ease)}
+.btn::after{content:"";position:absolute;inset:4px;border:1.5px dashed rgba(56,40,27,.35);border-radius:2px;pointer-events:none}
+.btn:active{transform:translate(2px,3px);box-shadow:1px 1px 0 rgba(56,40,27,.22)}
+.btn.primary{background:var(--mustard);color:#2d1d08}
+.btn.dark{background:var(--night-2);color:var(--paper)}
+.btn.dark::after{border-color:rgba(243,231,205,.35)}
+.btn.ghost{background:transparent;color:inherit;box-shadow:none}
+.btn.ghost::after{border-style:solid;border-color:currentColor;opacity:.5}
+.back{font-family:var(--f-ui);font-size:15px}
+
+/* labels */
+.stamp{display:inline-block;font-family:var(--f-hand);font-weight:700;color:var(--brick);border:2.5px solid currentColor;border-radius:var(--r-1);padding:2px 10px;transform:rotate(-6deg);opacity:.85}
+.tag{display:inline-block;font-size:var(--fs-small);font-weight:600;background:var(--paper-3);color:var(--ink);border-radius:999px;padding:2px 12px}
+.hand{font-family:var(--f-hand)}
+.read{font-family:var(--f-read);font-size:var(--fs-read);line-height:1.9}
+.muted{color:var(--ink-3)}
+
+/* bottom sheet and toast */
+.sheet-wrap{position:fixed;inset:0;z-index:60;background:rgba(20,12,6,.45);display:flex;align-items:flex-end;justify-content:center}
+.sheet{width:min(560px,100%);max-height:86vh;overflow:auto;padding:22px var(--pad) calc(22px + var(--safe-b));border-radius:var(--r-3) var(--r-3) 0 0;animation:sheet-in var(--t-2) var(--ease-paper)}
+.sheet-x{position:absolute;inset-inline-end:10px;top:8px;width:44px;height:44px;border:0;background:none;font-size:28px;cursor:pointer;color:var(--ink-2)}
+@keyframes sheet-in{from{transform:translateY(40px);opacity:0}}
+.toast{position:fixed;inset-inline:16px;bottom:calc(20px + var(--safe-b));z-index:70;margin:auto;max-width:420px;text-align:center;padding:10px 16px;font-family:var(--f-hand);font-size:19px;animation:sheet-in var(--t-2) var(--ease-paper)}
+.toast.out{opacity:0;transform:translateY(10px);transition:all var(--t-2)}
+
+/* «closed shop» placeholder for places that are not built yet */
+.soon{position:absolute;inset:0;display:grid;place-items:center;padding:var(--pad)}
+.soon .paper{max-width:360px;text-align:center;padding:28px 22px}
+.soon h1{font-size:var(--fs-2);color:var(--brick)}
+.soon p{margin:.6em 0 1em}
+
+/* 2D fallback cards used when there is no WebGL */
+.flat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.flat-card{display:flex;flex-direction:column;gap:4px;padding:14px;min-height:96px;text-decoration:none;border-top:8px solid var(--c,var(--mustard))}
+.flat-card b{font-family:var(--f-poster);font-size:22px;font-weight:400}
+
+@media (prefers-reduced-motion:reduce){.sheet,.toast{animation:none}.btn{transition:none}}
+
+/* old-cinema iris between places */
+@property --iris{syntax:'<percentage>';inherits:false;initial-value:150%}
+.curtain{position:fixed;inset:0;z-index:50;pointer-events:none;--iris:150%;background:radial-gradient(circle at 50% 50%,transparent calc(var(--iris) - .5%),#160f0a var(--iris));transition:--iris .48s cubic-bezier(.6,0,.4,1)}
+.curtain.shut{--iris:0%;pointer-events:auto}
+@media (prefers-reduced-motion:reduce){.curtain{transition:none}}

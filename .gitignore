@@ -1,3 +1,6 @@
 __pycache__/
 *.pyc
 *.tmp
+node_modules/
+test-results/
+playwright-report/

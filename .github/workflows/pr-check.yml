@@ -1,0 +1,40 @@
+# Smoke tests for «زمان» (app/) on pull requests. Separate from the engine workflows on purpose: it never
+# commits, never deploys, and only reads the repository.
+name: PR check (زمان)
+
+on:
+  pull_request:
+    paths:
+      - 'app/**'
+      - 'tests/**'
+      - 'tools/**'
+      - 'playwright.config.js'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/pr-check.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-check-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - name: Syntax check (every module parses)
+        run: for f in $(find app/js tests -name '*.js'); do node --check "$f" || exit 1; done
+      - name: Offline list is up to date
+        run: python3 tools/build_precache.py --check
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test --trace off

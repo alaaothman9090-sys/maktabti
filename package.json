@@ -1,0 +1,13 @@
+{
+  "name": "zaman",
+  "private": true,
+  "type": "module",
+  "description": "زمان: حارة مصرية قديمة. Static app in app/, no build step. This file is only for the Playwright smoke tests.",
+  "scripts": {
+    "serve": "python3 -m http.server 4173 --bind 127.0.0.1",
+    "test": "playwright test --trace off"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0"
+  }
+}

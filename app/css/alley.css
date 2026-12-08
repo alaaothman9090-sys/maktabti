@@ -1,0 +1,32 @@
+/* الحارة overlay. Everything here sits above the 3D canvas and lets touches through where it is empty. */
+.alley-ui{position:absolute;inset:0;pointer-events:none;display:flex;flex-direction:column}
+.alley-ui > *{pointer-events:auto}
+.alley-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:calc(14px + var(--safe-t)) var(--pad) 0}
+.alley-title h1{font-size:var(--fs-1);color:var(--paper);letter-spacing:.5px;text-shadow:0 2px 0 var(--brick-d),0 4px 0 rgba(0,0,0,.25),0 0 30px rgba(255,190,110,.35)}
+.alley-title p{margin:2px 0 0;color:var(--paper);font-size:17px;opacity:.92;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+.alley-time{font-size:14px;min-height:40px;padding:6px 14px;opacity:.92}
+.alley-back{align-self:flex-start;margin:10px var(--pad) 0;padding:4px 14px;font-size:17px;transform:rotate(-1.5deg)}
+.alley-back b{font-family:var(--f-poster);font-weight:400;color:var(--brick)}
+.alley-hint{margin:auto auto 10px;padding:6px 16px;border-radius:999px;color:var(--paper);background:rgba(30,20,12,.45);font-size:18px;pointer-events:none;transition:opacity var(--t-3)}
+.alley-hint.gone{opacity:0}
+.alley-tickets{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px var(--pad) calc(14px + var(--safe-b));scrollbar-width:none}
+.alley-tickets::-webkit-scrollbar{display:none}
+
+/* a place ticket: old printed admission ticket with notched edges */
+.ticket{--c:var(--mustard);flex:0 0 auto;width:156px;scroll-snap-align:start;position:relative;display:flex;flex-direction:column;gap:2px;padding:10px 14px 10px 12px;text-decoration:none;color:var(--ink);
+  background:radial-gradient(circle at 0 50%,transparent 7px,var(--paper) 7.5px) left/51% 100% no-repeat,radial-gradient(circle at 100% 50%,transparent 7px,var(--paper) 7.5px) right/51% 100% no-repeat;
+  filter:drop-shadow(2px 3px 0 rgba(30,18,10,.35));border-top:6px solid var(--c)}
+.ticket b{font-family:var(--f-poster);font-weight:400;font-size:22px;line-height:1.15;color:var(--c);filter:saturate(1.2) brightness(.8)}
+.ticket small{font-size:12.5px;line-height:1.35;color:var(--ink-2)}
+.ticket .stamp{position:absolute;inset-inline-end:6px;top:4px;font-size:12px;font-style:normal;padding:0 6px}
+.ticket.is-soon{opacity:.86}
+.ticket:active{transform:translateY(2px)}
+
+/* no WebGL: an illustrated street of tickets */
+.alley-flat{background:linear-gradient(180deg,#4e3d66 0%,#c0727a 45%,#f2b36b 100%)}
+.alley-flat::before{content:"";position:absolute;inset:auto 0 0 0;height:55%;background:
+  linear-gradient(90deg,#d99b82 0 18%,transparent 18% 82%,#a8cabd 82%) bottom/100% 100% no-repeat,linear-gradient(#b2906d,#8f6f52);opacity:.9}
+.alley-flat .alley-ui{position:relative;z-index:1;overflow-y:auto}
+.alley-flat .alley-hint{display:none}
+.alley-flat .alley-tickets{flex-wrap:wrap;overflow:visible;justify-content:center;margin-top:auto}
+.alley-flat .ticket{width:calc(50% - 6px)}
