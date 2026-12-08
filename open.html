@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>المكتبة المفتوحة · مكتبتي</title>
+<meta name="theme-color" content="#0d4a3e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<style>
+@font-face{font-family:Cairo;font-weight:700;font-display:swap;src:url(fonts/cairo-arabic-700-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:Cairo;font-weight:700;font-display:swap;src:url(fonts/cairo-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF}
+@font-face{font-family:Naskh;font-weight:400;font-display:swap;src:url(fonts/noto-naskh-arabic-arabic-400-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:Naskh;font-weight:600;font-display:swap;src:url(fonts/noto-naskh-arabic-arabic-600-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:Plex;font-weight:400;font-display:swap;src:url(fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:Plex;font-weight:400;font-display:swap;src:url(fonts/ibm-plex-sans-arabic-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF}
+:root{color-scheme:light dark;--bg:light-dark(#f6faf8,#0b1613);--pg:light-dark(#fff,#10201c);--ink:light-dark(#14211d,#e8f1ed);--mut:light-dark(#5b6d67,#9fb6ae);--line:light-dark(#dce8e3,#21403a);--gr:#0d4a3e;--gr2:light-dark(#0d4a3e,#7fd1b9);--mint:light-dark(#e3f2ec,#123029);--rose:light-dark(#c2185b,#ff6f9f);--fs:1}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Plex,system-ui,sans-serif;line-height:1.7}
+header{background:var(--gr);color:#fff;padding:14px 16px 0}
+header .top{display:flex;align-items:center;justify-content:space-between;gap:8px;max-width:760px;margin:auto}
+header h1{font-family:Cairo,sans-serif;font-size:24px;margin:0}
+header a{color:#fff;text-decoration:none;font-size:15px;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:6px 14px;min-height:40px;display:inline-flex;align-items:center}
+header p{max-width:760px;margin:6px auto 10px;opacity:.9;font-size:14.5px}
+nav{display:flex;gap:6px;max-width:760px;margin:auto;overflow-x:auto}
+nav button{font:inherit;font-family:Cairo,sans-serif;border:0;background:transparent;color:#fff;opacity:.75;padding:10px 14px;border-radius:14px 14px 0 0;min-height:46px;cursor:pointer;white-space:nowrap}
+nav button[aria-selected=true]{background:var(--bg);color:var(--gr2);opacity:1}
+main{max-width:760px;margin:auto;padding:16px}
+.note{background:var(--mint);color:var(--gr2);border-radius:14px;padding:10px 14px;font-size:14.5px;margin:0 0 14px}
+.search{display:flex;gap:8px;margin:0 0 12px}
+.search input{flex:1;min-height:48px;border:1px solid var(--line);border-radius:14px;padding:6px 14px;font:inherit;font-size:16px;background:var(--pg);color:var(--ink)}
+.btn{font:inherit;font-family:Cairo,sans-serif;font-size:15px;border:1px solid var(--line);background:var(--pg);color:var(--ink);border-radius:12px;padding:8px 16px;min-height:44px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn.pri{background:var(--gr);color:#fff;border-color:var(--gr)}
+.btn:focus-visible,nav button:focus-visible,input:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
+.card{background:var(--pg);border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin:0 0 12px}
+.card h3{font-family:Cairo,sans-serif;margin:0;font-size:19px}
+.mut{color:var(--mut);font-size:14px}
+.ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
+.bar{height:8px;background:var(--line);border-radius:9px;overflow:hidden;margin:8px 0}
+.bar i{display:block;height:100%;background:var(--gr2)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.tag{font-size:12.5px;border-radius:999px;padding:2px 10px;background:var(--mint);color:var(--gr2)}
+.tag.warn{background:light-dark(#fdecef,#3a1420);color:var(--rose)}
+.chapters{list-style:none;padding:0;margin:0}
+.chapters li{border-bottom:1px solid var(--line)}
+.chapters a,.chapters span{display:flex;justify-content:space-between;gap:10px;padding:12px 4px;color:inherit;text-decoration:none;min-height:48px}
+.chapters span{color:var(--mut)}
+article{font-family:Naskh,serif;font-size:calc(20px*var(--fs));line-height:2}
+article h2{font-family:Cairo,sans-serif;font-size:calc(24px*var(--fs));line-height:1.5}
+article p{margin:0 0 1em}
+.tools{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;margin:12px 0}
+.empty{text-align:center;padding:30px 10px;color:var(--mut)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <div class="top"><h1>المكتبة المفتوحة</h1><a href="index.html">رجوع لمكتبتي</a></div>
+  <p>كتب العالم المجانية، متحوّلة للعامية المصرية. كتب جديدة بتنزل كل يوم لوحدها.</p>
+  <nav role="tablist" aria-label="أقسام المكتبة المفتوحة">
+    <button role="tab" data-tab="list" aria-selected="true">بالعامية</button>
+    <button role="tab" data-tab="world" aria-selected="false">كتب العالم</button>
+    <button role="tab" data-tab="ia" aria-selected="false">أرشيف الإنترنت</button>
+  </nav>
+</header>
+<main id="main" tabindex="-1"></main>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const AR = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+const LANG = {en:'الإنجليزي',fr:'الفرنساوي',de:'الألماني',es:'الإسباني',it:'الإيطالي',ru:'الروسي',pt:'البرتغالي',nl:'الهولندي',la:'اللاتيني',el:'اليوناني',fi:'الفنلندي',sv:'السويدي',zh:'الصيني',ja:'الياباني',ar:'العربي'};
+const store = {get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+document.documentElement.style.setProperty('--fs', store.get('open-fs', 1));
+let INDEX = null, CAT = null, CATMETA = null;
+
+async function getJSON(url, fresh){
+  const r = await fetch(url, fresh ? {cache:'no-cache'} : {});
+  if (!r.ok) throw new Error(r.status);
+  return r.json();
+}
+async function loadIndex(){
+  if (INDEX) return INDEX;
+  try { INDEX = await getJSON('books/index.json', true); } catch(e) { INDEX = {books: []}; }
+  return INDEX;
+}
+function setTab(t){
+  document.querySelectorAll('nav button').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === t));
+}
+
+async function viewList(){
+  setTab('list');
+  const idx = await loadIndex();
+  const books = idx.books || [];
+  const done = books.filter(b => b.status === 'done').length, working = books.length - done;
+  $('#main').innerHTML = `<p class="note">${books.length ? `${AR(done)} كتاب خلص تحويله، و${AR(working)} بيتحوّل دلوقتي. المحرّك بيشتغل لوحده كل ساعة.` : 'المحرّك لسه مبدأش. أول ما يشتغل، الكتب هتظهر هنا لوحدها.'}</p>
+    ${books.length ? `<div class="search"><input id="q" type="search" placeholder="دوّر في الكتب المتحوّلة" aria-label="دوّر في الكتب المتحوّلة"></div>` : ''}
+    <div id="res"></div>`;
+  const draw = q => {
+    q = (q || '').trim().toLowerCase();
+    const list = books.filter(b => !q || [b.title, b.author, b.title_orig, b.author_orig].join(' ').toLowerCase().includes(q));
+    $('#res').innerHTML = list.map(b => {
+      const pct = b.chapters_total ? Math.round(100 * b.chapters_done / b.chapters_total) : 0;
+      return `<div class="card"><h3>${esc(b.title)}</h3>
+        <div class="mut">${esc(b.author)} · <span class="ltr">${esc(b.title_orig)}</span></div>
+        ${b.blurb ? `<p style="margin:8px 0 0">${esc(b.blurb)}</p>` : ''}
+        <div class="bar" role="img" aria-label="اتحوّل ${AR(pct)}٪"><i style="width:${pct}%"></i></div>
+        <div class="row"><span class="tag">${b.status === 'done' ? 'كامل' : `${AR(b.chapters_done || 0)} من ${AR(b.chapters_total || 0)} فصل جاهزين`}</span>
+        <span class="tag">من ${esc(LANG[b.lang] || b.lang)}</span>
+        <a class="btn pri" href="#book/${esc(b.id)}">اقرا</a></div></div>`;
+    }).join('') || (books.length ? '<p class="empty">مفيش نتايج.</p>' : '');
+  };
+  draw('');
+  const q = $('#q'); if (q) q.addEventListener('input', e => draw(e.target.value));
+}
+
+async function viewBook(id){
+  setTab('list');
+  let m;
+  try { m = await getJSON(`books/${encodeURIComponent(id)}/meta.json`, true); }
+  catch(e) { $('#main').innerHTML = '<p class="empty">الكتاب ده مش موجود.</p>'; return; }
+  const pos = store.get('open-pos-' + id, null);
+  $('#main').innerHTML = `<a class="btn" href="#list">كل الكتب</a>
+    <div class="card" style="margin-top:12px"><h3>${esc(m.title)}</h3>
+    <div class="mut">${esc(m.author)} · <span class="ltr">${esc(m.title_orig)} — ${esc(m.author_orig)}</span></div>
+    ${m.blurb ? `<p>${esc(m.blurb)}</p>` : ''}
+    <p class="note" style="margin:10px 0 0">تحويل آلي للعامية من ${esc(LANG[m.lang] || m.lang)}، ممكن يكون فيه أخطاء. <a href="${esc(m.source_url)}" target="_blank" rel="noopener" style="color:inherit">الأصل على Project Gutenberg</a></p>
+    ${pos ? `<div class="row"><a class="btn pri" href="#read/${esc(id)}/${pos}">كمّل من الفصل ${AR(pos)}</a></div>` : ''}</div>
+    <ul class="chapters">${m.chapters.map(c => c.done >= c.parts
+      ? `<li><a href="#read/${esc(id)}/${c.n}"><b>${esc(c.title || 'الفصل ' + AR(c.n))}</b><span class="mut" style="padding:0">${AR(c.n)}</span></a></li>`
+      : `<li><span>${esc(c.title || 'الفصل ' + AR(c.n))}<small>لسه بيتحوّل</small></span></li>`).join('')}</ul>`;
+}
+
+async function viewRead(id, n){
+  n = +n;
+  let m, c;
+  try { [m, c] = await Promise.all([getJSON(`books/${encodeURIComponent(id)}/meta.json`, true), getJSON(`books/${encodeURIComponent(id)}/c${String(n).padStart(3,'0')}.json`)]); }
+  catch(e) { $('#main').innerHTML = '<p class="empty">الفصل ده لسه مش جاهز.</p>'; return; }
+  store.set('open-pos-' + id, n);
+  const ready = m.chapters.filter(x => x.done >= x.parts).map(x => x.n);
+  const prev = ready.filter(x => x < n).pop(), next = ready.find(x => x > n);
+  const nav = `<div class="tools"><a class="btn" href="#book/${esc(id)}">الفهرس</a><span>
+    <button class="btn" data-fs="-1" aria-label="صغّر الخط">أ-</button><button class="btn" data-fs="1" aria-label="كبّر الخط">أ+</button></span></div>`;
+  $('#main').innerHTML = nav + `<article><h2>${esc(c.title || 'الفصل ' + AR(n))}</h2>
+    ${c.untranslated_parts && c.untranslated_parts.length ? '<p class="note">جزء من الفصل ده لسه بلغته الأصلية، وهيتحوّل بعدين.</p>' : ''}
+    ${c.paragraphs.map(p => `<p dir="auto">${esc(p)}</p>`).join('')}</article>
+    <div class="tools">${prev ? `<a class="btn" href="#read/${esc(id)}/${prev}">الفصل اللي فات</a>` : '<span></span>'}
+    ${next ? `<a class="btn pri" href="#read/${esc(id)}/${next}">الفصل اللي بعده</a>` : `<span class="mut">${m.status === 'done' ? 'خلصت الكتاب. برافو عليك!' : 'الفصل الجاي لسه بيتحوّل.'}</span>`}</div>`;
+  document.querySelectorAll('[data-fs]').forEach(b => b.addEventListener('click', () => {
+    const v = Math.min(1.6, Math.max(.8, +store.get('open-fs', 1) + b.dataset.fs * .1));
+    store.set('open-fs', v); document.documentElement.style.setProperty('--fs', v);
+  }));
+  window.scrollTo(0, 0);
+}
+
+async function viewWorld(){
+  setTab('world');
+  $('#main').innerHTML = `<p class="note">فهرس كل الكتب المجانية في Project Gutenberg. دوّر بالاسم الإنجليزي أو اسم المؤلف. اللي اتحوّل منها للعامية هتلاقي عليه زرار «اقرا بالعامية».</p>
+    <form class="search" id="f"><input id="q" type="search" dir="auto" placeholder="مثلًا: Sherlock أو Dickens" aria-label="دوّر في كتب العالم"><button class="btn pri">دوّر</button></form><div id="res" class="mut"></div>`;
+  try { CATMETA = CATMETA || await getJSON('catalog/meta.json'); $('#res').textContent = `في الفهرس ${AR(CATMETA.count.toLocaleString('en'))} كتاب.`; }
+  catch(e) { $('#res').textContent = 'الفهرس لسه متبناش. هيتبني لوحده مرة في الأسبوع.'; }
+  $('#f').addEventListener('submit', async e => {
+    e.preventDefault();
+    const q = $('#q').value.trim().toLowerCase(); if (!q || !CATMETA) return;
+    $('#res').textContent = 'بدوّر...';
+    if (!CAT) {
+      const parts = await Promise.all(Array.from({length: CATMETA.shards}, (_, i) => getJSON(`catalog/pg-${String(i).padStart(2,'0')}.json`).catch(() => [])));
+      CAT = parts.flat();
+    }
+    const idx = await loadIndex(), conv = new Set((idx.books || []).map(b => b.id));
+    const hits = CAT.filter(r => String(r[0]) === q || (r[1] + ' ' + r[2]).toLowerCase().includes(q)).slice(0, 60);
+    $('#res').innerHTML = hits.length ? hits.map(r => `<div class="card"><h3 class="ltr">${esc(r[1])}</h3>
+      <div class="mut"><span class="ltr">${esc(r[2])}</span> · ${esc(LANG[r[3]] || r[3])}</div>
+      <div class="row">${conv.has('g' + r[0]) ? `<a class="btn pri" href="#book/g${r[0]}">اقرا بالعامية</a>` : ''}
+      ${r[4] ? '<span class="tag warn">نص ديني: بيفضل بلغته الأصلية</span>' : ''}
+      <a class="btn" href="https://www.gutenberg.org/ebooks/${r[0]}" target="_blank" rel="noopener">اقرا الأصل</a></div></div>`).join('')
+      : '<p class="empty">مفيش نتايج. جرّب كلمة تانية بالإنجليزي.</p>';
+  });
+}
+
+async function viewIA(){
+  setTab('ia');
+  $('#main').innerHTML = `<p class="note">بحث في أرشيف الإنترنت ومكتبة Open Library، في الكتب المتاحة للقراءة ببلاش وبشكل قانوني. البحث ده محتاج نت.</p>
+    <form class="search" id="f"><input id="q" type="search" dir="auto" placeholder="اسم كتاب أو مؤلف، بأي لغة" aria-label="دوّر في أرشيف الإنترنت"><button class="btn pri">دوّر</button></form><div id="res"></div>`;
+  $('#f').addEventListener('submit', async e => {
+    e.preventDefault();
+    const q = $('#q').value.trim(); if (!q) return;
+    $('#res').innerHTML = '<p class="mut">بدوّر...</p>';
+    try {
+      const u = 'https://openlibrary.org/search.json?q=' + encodeURIComponent(q) + '&has_fulltext=true&ebook_access=public&limit=30&fields=key,title,author_name,first_publish_year,ia';
+      const d = await (await fetch(u)).json();
+      const docs = (d.docs || []).filter(x => x.ia && x.ia.length);
+      $('#res').innerHTML = docs.length ? docs.map(x => `<div class="card"><h3 dir="auto">${esc(x.title)}</h3>
+        <div class="mut" dir="auto">${esc((x.author_name || []).join('، '))}${x.first_publish_year ? ' · ' + AR(x.first_publish_year) : ''}</div>
+        <div class="row"><a class="btn" href="https://archive.org/details/${encodeURIComponent(x.ia[0])}" target="_blank" rel="noopener">اقرا على أرشيف الإنترنت</a></div></div>`).join('')
+        : '<p class="empty">مفيش كتب متاحة للقراءة بالاسم ده.</p>';
+    } catch(err) { $('#res').innerHTML = '<p class="empty">البحث ده محتاج نت، أو الخدمة مش متاحة دلوقتي.</p>'; }
+  });
+}
+
+function route(){
+  const [v, a, b] = (location.hash.slice(1) || 'list').split('/');
+  ({list: viewList, world: viewWorld, ia: viewIA, book: () => viewBook(a), read: () => viewRead(a, b)}[v] || viewList)();
+}
+document.querySelectorAll('nav button').forEach(b => b.addEventListener('click', () => { location.hash = b.dataset.tab; }));
+addEventListener('hashchange', route);
+route();
+</script>
+</body>
+</html>
