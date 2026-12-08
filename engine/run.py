@@ -109,15 +109,19 @@ def convert(pool, kind, book, k, piece, meta):
     last = ""
     for _ in range(3):  # a refused or garbled answer is retried, usually by another model
         try:
-            out, prov = pool.ask(llm.SYSTEM, user)
+            out, prov = pool.ask(llm.SYSTEM, user, want_json=False)
             paras = [str(p).strip() for p in (out.get("paragraphs") or []) if str(p).strip()]
             if paras and len(" ".join(paras)) > 0.25 * len(" ".join(piece["paragraphs"])):
                 return book, k, {"title": str(out.get("title") or "").strip(), "paragraphs": paras}, prov
             last = "answer too short"
         except llm.Rejected as e:
             last = str(e)
-    log(f"{book['id']} piece {k} kept in the original language: {last[:160]}")
-    return book, k, {"title": "", "paragraphs": piece["paragraphs"], "orig": True}, "-"
+    fails = book.setdefault("fails", {}).get(str(k), 0) + 1
+    if fails >= 4:  # failed in four separate runs: publish the original so the book can be finished
+        log(f"{book['id']} piece {k} kept in the original language after {fails} tries: {last[:160]}")
+        return book, k, {"title": "", "paragraphs": piece["paragraphs"], "orig": True}, "-"
+    log(f"{book['id']} piece {k} failed ({last[:160]}); it will be tried again in a later run")
+    return book, k, None, "-"
 
 
 def apply_meta(meta, out):
@@ -154,7 +158,7 @@ def main():
     pool = llm.Pool(providers, st["used"])
     log("providers: " + ", ".join(f"{p['name']} ({p['models'][0]})" for p in providers))
     deadline = time.time() + config.RUN_MINUTES * 60
-    works, metas, inflight = {}, {}, {}
+    works, metas, inflight, later = {}, {}, {}, set()
     done_now, stop, queue_empty = 0, False, False
 
     def load_book(b):
@@ -174,7 +178,8 @@ def main():
                 return next_job()
             if not b["meta_done"] and (b["id"], "meta") not in busy:
                 return b, "meta", None
-            left = [k for k in range(b["pieces"]) if k not in b["done"] and (b["id"], k) not in busy]
+            left = [k for k in range(b["pieces"]) if k not in b["done"] and (b["id"], k) not in busy
+                    and (b["id"], k) not in later]
             if left:
                 return b, "piece", left[0]
         if len(st["active"]) < config.ACTIVE_BOOKS and not queue_empty:
@@ -212,6 +217,11 @@ def main():
                 if k is None:
                     apply_meta(meta, out)
                     b["meta_done"] = True
+                elif out is None:  # failed this time: leave it for a later run
+                    b.setdefault("fails", {})[str(k)] = b.get("fails", {}).get(str(k), 0) + 1
+                    later.add((b["id"], k))
+                    store.save_state(st)
+                    continue
                 else:
                     apply_piece(meta, b, k, works[b["id"]]["pieces"][k], out, prov)
                     done_now += 1

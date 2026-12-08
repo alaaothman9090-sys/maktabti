@@ -15,7 +15,7 @@ SYSTEM = """أنت مترجم أدبي محترف. مهمتك تحويل الن�
 3. خلّي أسماء الأشخاص والأماكن زي ما هي، مكتوبة بالحروف العربي.
 4. حافظ على تقسيم الفقرات: كل فقرة في الأصل تبقى فقرة عندك.
 5. لو فيه آية قرآنية أو حديث نبوي، اكتبه بنصه العربي الفصيح بالظبط بين « » ومن غير أي تغيير.
-6. الرد يكون JSON بس بالشكل ده: {"title": "عنوان الفصل بالعامية أو فاضي", "paragraphs": ["فقرة", "فقرة"]}"""
+6. شكل الرد: أول سطر يبدأ بكلمة «العنوان:» وبعدها عنوان الفصل بالعامية (أو سيبه فاضي لو مفيش عنوان). بعده سطر فاضي، وبعدين الفقرات، وبين كل فقرة والتانية سطر فاضي. من غير أي كلام قبل أو بعد، ومن غير علامات تنسيق."""
 
 META_SYSTEM = """أنت محرر كتب مصري. هيوصلك اسم كتاب ومؤلفه وبداية الكتاب.
 الرد JSON بس: {"title": "اسم الكتاب بالعربي كما يعرفه القارئ المصري", "author": "اسم المؤلف بالحروف العربي", "blurb": "جملتين بالعامية المصرية عن الكتاب يشوّقوا القارئ، من غير حرق أحداث"}"""
@@ -41,32 +41,60 @@ def parse_json(text):
     try:
         return json.loads(text)
     except json.JSONDecodeError:
-        m = re.search(r"\{.*\}", text, re.S)
-        if not m:
-            raise Rejected("no json in answer")
+        dec = json.JSONDecoder()
+        for m in re.finditer(r"\{", text):  # first complete object, ignoring anything after it
+            try:
+                obj, _ = dec.raw_decode(text[m.start():])
+                if isinstance(obj, dict):
+                    return obj
+            except json.JSONDecodeError:
+                continue
+        raise Rejected("no usable json in answer")
+
+
+def parse_piece(text):
+    """Title line, then paragraphs separated by blank lines. Plain text cannot come back 'broken' like JSON can."""
+    t = re.sub(r"^```[a-zA-Z]*\s*|\s*```$", "", text.strip())
+    if t.startswith("{"):
         try:
-            return json.loads(m.group(0))
-        except json.JSONDecodeError as e:
-            raise Rejected(f"broken json: {e}")
+            d = json.loads(t)
+            return {"title": str(d.get("title") or ""), "paragraphs": [str(x) for x in d.get("paragraphs") or []]}
+        except json.JSONDecodeError:
+            pass
+    lines = t.split("\n")
+    title = ""
+    if lines and re.match(r"^\s*[*#]*\s*(العنوان|عنوان الفصل)\s*[:：]", lines[0]):
+        title = lines[0].split(":", 1)[-1].split("：", 1)[-1].strip(" *#")
+        lines = lines[1:]
+    body = "\n".join(lines).strip()
+    paras = [re.sub(r"\s*\n\s*", " ", x).strip(" *") for x in re.split(r"\n\s*\n", body) if x.strip()]
+    if len(paras) <= 1 and body.count("\n") >= 3:
+        paras = [l.strip(" *") for l in body.split("\n") if l.strip()]
+    if not paras:
+        raise Rejected("empty answer")
+    return {"title": title, "paragraphs": paras}
 
 
-def call_gemini(p, model, system, user):
+def call_gemini(p, model, system, user, want_json):
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
     if p["kind"] == "gemma":  # Gemma takes no separate system instruction and no JSON mode
         body = {"contents": [{"role": "user", "parts": [{"text": system + "\n\n---\n\n" + user}]}],
                 "generationConfig": {"temperature": 0.6}}
     else:
+        cfg = {"temperature": 0.6, "maxOutputTokens": 16000}
+        if want_json:
+            cfg["responseMimeType"] = "application/json"
         body = {"systemInstruction": {"parts": [{"text": system}]},
-                "contents": [{"role": "user", "parts": [{"text": user}]}],
-                "generationConfig": {"temperature": 0.6, "responseMimeType": "application/json"}}
+                "contents": [{"role": "user", "parts": [{"text": user}]}], "generationConfig": cfg}
     data = _post(url, body, {"x-goog-api-key": p["key"]})
     cands = data.get("candidates") or []
     if not cands or not cands[0].get("content"):
         raise Rejected(f"blocked: {str(data.get('promptFeedback') or cands[:1])[:200]}")
-    return "".join(part.get("text", "") for part in cands[0]["content"].get("parts", []))
+    # thinking models send their reasoning as separate "thought" parts: keep only the answer
+    return "".join(part.get("text", "") for part in cands[0]["content"].get("parts", []) if not part.get("thought"))
 
 
-def call_openai(p, model, system, user):
+def call_openai(p, model, system, user, want_json):
     body = {"model": model, "temperature": 0.6,
             "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]}
     data = _post(p["base"] + "/chat/completions", body, {"Authorization": f"Bearer {p['key']}"})
@@ -76,12 +104,12 @@ def call_openai(p, model, system, user):
         raise Rejected(f"bad answer: {str(data)[:200]}")
 
 
-def call_mock(p, model, system, user):
+def call_mock(p, model, system, user, want_json):
     time.sleep(0.05)
     if system is META_SYSTEM:
         return json.dumps({"title": "كتاب تجريبي", "author": "مؤلف تجريبي", "blurb": "ده وصف تجريبي للكتاب. للاختبار بس."}, ensure_ascii=False)
     paras = [l for l in user.split("\n\n") if l.strip()][1:]
-    return json.dumps({"title": "فصل تجريبي", "paragraphs": [f"[عامية تجريبية {p['name']}] {x[:60]}" for x in paras]}, ensure_ascii=False)
+    return "العنوان: فصل تجريبي\n\n" + "\n\n".join(f"[عامية تجريبية {p['name']}] {x[:60]}" for x in paras)
 
 
 CALLERS = {"gemini": call_gemini, "gemma": call_gemini, "openai": call_openai, "mock": call_mock}
@@ -129,14 +157,15 @@ class Pool:
                 self.dead.add(name)
             return table[name]
 
-    def ask(self, system, user):
+    def ask(self, system, user, want_json=True):
         while True:
             p, model, wait = self._reserve()
             if wait > 0:
                 time.sleep(wait)
             name = p["name"]
             try:
-                return parse_json(CALLERS[p["kind"]](p, model, system, user)), f"{name}:{model}"
+                raw = CALLERS[p["kind"]](p, model, system, user, want_json)
+                return (parse_json(raw) if want_json else parse_piece(raw)), f"{name}:{model}"
             except urllib.error.HTTPError as e:
                 msg = " ".join(e.read().decode(errors="replace").split())[:240]
                 log(f"[{name}:{model}] HTTP {e.code}: {msg}")
