@@ -3,14 +3,14 @@
 Brief: `docs/prompts/claude-code-reboot.md`. Coordination: `docs/COORDINATION.md` (from phase 4).
 
 ## Current phase
-**2 — Reinvention.** Concepts + scores written (`docs/CONCEPTS.md`). **Waiting for the owner to pick a concept** (only blocking decision).
+**2 — Reinvention.** Round 1 (`docs/CONCEPTS.md`) rejected by owner: «مش عايز مكتبة خالص، عايز تغيير جذري، 3D وأنيميشن وأفكار خارج الصندوق». Round 2 → `docs/CONCEPTS-2.md`. **Waiting for the owner to pick** (أوضتي recommended / السكرول المعكوس / حارتنا).
 
 ## Done
 - Phase 2 diverge/converge → `docs/CONCEPTS.md` (5 concepts, scored; recommend سكة + ديوان share loop).
 - Phase 1 audit → `docs/AUDIT.md` (15 ranked problems, evidence, labels, confidence, lens).
 
 ## Doing
-- Asked owner to choose between سكة (recommended), ديوان, عيش.
+- Asked owner to choose between أوضتي (recommended, with السكرول المعكوس as its wall screen), السكرول المعكوس, حارتنا.
 
 ## Next
 - `docs/VISION.md`, `docs/BRANCHES.md` after the owner picks.
