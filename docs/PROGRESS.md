@@ -3,13 +3,14 @@
 Brief: `docs/prompts/claude-code-reboot.md`. Coordination: `docs/COORDINATION.md` (from phase 4).
 
 ## Current phase
-**2 — Reinvention.** Waiting for nothing yet; owner decision needed at the end of this phase.
+**2 — Reinvention.** Concepts + scores written (`docs/CONCEPTS.md`). **Waiting for the owner to pick a concept** (only blocking decision).
 
 ## Done
+- Phase 2 diverge/converge → `docs/CONCEPTS.md` (5 concepts, scored; recommend سكة + ديوان share loop).
 - Phase 1 audit → `docs/AUDIT.md` (15 ranked problems, evidence, labels, confidence, lens).
 
 ## Doing
-- Phase 2: diverge (≥4 concepts) → score table → recommend → ask owner to pick.
+- Asked owner to choose between سكة (recommended), ديوان, عيش.
 
 ## Next
 - `docs/VISION.md`, `docs/BRANCHES.md` after the owner picks.
@@ -21,4 +22,5 @@ Brief: `docs/prompts/claude-code-reboot.md`. Coordination: `docs/COORDINATION.md
 
 ## Notes for a fresh session
 - Repo clone: `/home/user/maktabti`. Bot commits to `main` every ~11 min: always `git pull --rebase` before push.
+- Engine on 2026-12-08: 84/107 pieces in ~18h; hourly cron fired once between 04:14 and 19:53 UTC (see AUDIT #6).
 - Network here cannot reach github.io, gutenberg.org or ai.google.dev; test the site locally with `python3 -m http.server`.
