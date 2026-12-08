@@ -25,6 +25,10 @@ class Exhausted(Exception):
     """No provider can take a request right now."""
 
 
+class TimeUp(Exception):
+    """The run reached its time limit; the next run continues."""
+
+
 class Rejected(Exception):
     """The model refused or returned something unusable for this piece."""
 
@@ -122,8 +126,9 @@ def log(msg):
 class Pool:
     """Thread-safe: many workers can call ask() at once."""
 
-    def __init__(self, providers, used):
+    def __init__(self, providers, used, deadline=None):
         self.providers = providers
+        self.deadline = deadline    # no request is started after this moment
         self.used = used            # {"gemini": 120, ...} for today, saved in the state file
         self.next_slot = {}
         self.dead = set()
@@ -144,6 +149,8 @@ class Pool:
             now = time.time()
             p = min(live, key=lambda q: self.next_slot.get(q["name"], 0))
             slot = max(now, self.next_slot.get(p["name"], 0))
+            if self.deadline and slot > self.deadline:
+                raise TimeUp("this run's time is up")
             self.next_slot[p["name"]] = slot + 60.0 / max(1, p["rpm"])
             self.used[p["name"]] = self.used.get(p["name"], 0) + 1
             model = p["models"][min(self.model_i[p["name"]], len(p["models"]) - 1)]
@@ -198,9 +205,9 @@ class Pool:
                 if e.code >= 500:  # busy: not counted, and the provider rests a little longer each time
                     with self.lock:
                         self.used[name] -= 1
-                    n = self._count(self.busy, name, 8, "busy for now")
+                    n = self._count(self.busy, name, 6, "busy for now")
                     with self.lock:
-                        self.next_slot[name] = time.time() + min(240, 15 * 2 ** n)
+                        self.next_slot[name] = time.time() + min(120, 10 * 2 ** n)
                     continue
                 raise Rejected(f"http {e.code}: {msg}")
             except (urllib.error.URLError, TimeoutError, ConnectionError) as e:

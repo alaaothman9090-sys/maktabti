@@ -155,9 +155,9 @@ def main():
     if st.get("current"):  # state from the older one-book engine
         st["queue"].insert(0, st["current"]["gid"])
         st["current"] = None
-    pool = llm.Pool(providers, st["used"])
-    log("providers: " + ", ".join(f"{p['name']} ({p['models'][0]})" for p in providers))
     deadline = time.time() + config.RUN_MINUTES * 60
+    pool = llm.Pool(providers, st["used"], deadline)
+    log("providers: " + ", ".join(f"{p['name']} ({p['models'][0]})" for p in providers))
     works, metas, inflight, later = {}, {}, {}, set()
     done_now, stop, queue_empty = 0, False, False
 
@@ -211,6 +211,9 @@ def main():
                 except llm.Exhausted as e:
                     if not stop:
                         log(f"stopping: {e}")
+                    stop = True
+                    continue
+                except llm.TimeUp:
                     stop = True
                     continue
                 meta = metas[b["id"]]
