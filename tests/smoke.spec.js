@@ -31,13 +31,24 @@ test('alley without WebGL shows every place as a ticket', async ({ page }) => {
   expect(errors, errors.join('\n')).toEqual([]);
 });
 
+test('first visit shows the welcome letter once', async ({ page }) => {
+  await page.goto('./?q=low#/');
+  await expect(page.locator('.alley-letter')).toBeVisible({ timeout: 15_000 });
+  await page.locator('.alley-letter .btn').click();
+  await page.reload();
+  await page.waitForTimeout(4000);
+  await expect(page.locator('.alley-letter')).toHaveCount(0);
+});
+
 test('alley in 3D draws a canvas and a ticket opens a place', async ({ page }) => {
   const errors = watchErrors(page);
+  await page.addInitScript(() => localStorage.setItem('zm:alley:welcomed', 'true'));
   await page.goto('./?q=low#/');
   await expect(page.locator('#stage canvas')).toBeVisible({ timeout: 20_000 });
   await page.waitForTimeout(2800); // the intro camera flight
-  await page.locator('.ticket[data-go="room"]').click();
-  await expect(page.locator('#view[data-place="room"][data-ready="1"]')).toBeVisible({ timeout: 20_000 });
+  await page.locator('.ticket[data-go="kiosk"]').click();
+  await expect(page.locator('#view[data-place="kiosk"][data-ready="1"]')).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator('[data-kiosk-root] .kiosk-mast')).toHaveText('جورنال الحارة');
   expect(errors, errors.join('\n')).toEqual([]);
 });
 

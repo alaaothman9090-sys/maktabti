@@ -1,10 +1,11 @@
 {
-"v": "c54b8ac34387",
-"bytes": 1982092,
+"v": "25f667b37f83",
+"bytes": 1997184,
 "files": [
 "./",
 "css/alley.css",
 "css/base.css",
+"css/kiosk.css",
 "css/tokens.css",
 "fonts/amiri-arabic-400-normal.woff2",
 "fonts/amiri-arabic-700-normal.woff2",
@@ -20,6 +21,7 @@
 "index.html",
 "js/app.js",
 "js/branches/alley/index.js",
+"js/branches/kiosk/index.js",
 "js/branches/registry.js",
 "js/branches/soon.js",
 "js/core/bus.js",

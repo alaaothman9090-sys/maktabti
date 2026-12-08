@@ -13,6 +13,7 @@ const PAL = {
 };
 // The places on the street. side: -1 left, 1 right, 0 the house that closes the alley.
 const SPOTS = [
+  { id: 'kiosk', side: -1, z: 6.8, sign: 'جرايد', color: '#e7d197' },
   { id: 'books', side: 1, z: 3.5, sign: 'سور الأزبكية', awning: ['#d8a23b', '#f1e4c6'], color: '#ead8b6' },
   { id: 'cafe', side: -1, z: -1.5, sign: 'قهوة الحارة', awning: ['#a94f36', '#f1e4c6'], color: '#d99b82' },
   { id: 'room', side: 1, z: -7.5, sign: 'أوضتي', color: '#d8b8c5' },
@@ -28,6 +29,8 @@ const TIMES = ['day', 'maghrib', 'night'];
 const TIME_NAMES = { day: 'العصر', maghrib: 'المغرب', night: 'بالليل' };
 
 let st, ui = {}, off = [];
+// Where you stood when you went into a place (this session only), so coming back puts you at its door.
+let lastZ = null, lastPlace = null;
 
 export default {
   async mount(el, ctx) {
@@ -37,9 +40,28 @@ export default {
     if (ctx.quality === 'flat') { el.classList.add('alley-flat'); return; }
     // the 3D canvas sits under #view: let touches fall through except on the overlay's own controls
     try { build(el, ctx); el.style.pointerEvents = 'none'; } catch (e) { console.error(e); el.classList.add('alley-flat'); }
+    welcome(ctx);
   },
   unmount() { off.forEach(f => f()); off = []; st = null; ui = {}; },
 };
+
+/** The first visit only: a short handwritten welcome letter. */
+function welcome(ctx) {
+  if (ctx.store.get('welcomed')) return;
+  const t = setTimeout(() => {
+    if (!st && ctx.quality !== 'flat') return;
+    ctx.store.set('welcomed', true);
+    const { close, el } = ctx.ui.sheet(`<div class="alley-letter">
+      <p class="stamp">جواب</p>
+      <h2>أهلاً بيك في زمان</h2>
+      <p class="hand">دي حارتك. كل محل فيها حاجة مختلفة: نتيجة تقطعها كل يوم، وقهوة تقلب فيها موبايلك مع صحابك، وعجلة فخار، وكتب بأغلفة زمان.</p>
+      <p class="hand">مفيش نقط ولا سباق ولا حد بيعدّ عليك. كل حاجة بتفضل على موبايلك وبس.</p>
+      <p class="hand">والحارة عايشة على ساعتك: عصاري ومغربية وليل.</p>
+      <button class="btn primary" type="button">يلا بينا</button></div>`, { label: 'أهلاً بيك' });
+    el.querySelector('.alley-letter .btn').addEventListener('click', close);
+  }, ctx.reduced ? 300 : 2700);
+  off.push(() => clearTimeout(t));
+}
 
 // ---------- HTML overlay (also the whole UI when there is no WebGL) ----------
 function overlay(ctx) {
@@ -63,12 +85,20 @@ function overlay(ctx) {
 }
 
 // ---------- the 3D alley ----------
+/** Camera position and target in front of a place's door. */
+function doorView(spot) {
+  const s = spot.side;
+  return s === 0 ? [[0, 2.2, spot.z + 5.5], [0, 1.8, spot.z]] : [[s * 0.2, 2.3, spot.z + 3.4], [s * FACADE, 1.6, spot.z]];
+}
+
 function build(el, ctx) {
   st = stage({ fov: 40, far: 140 });
   const { scene, camera } = st;
   const rnd = seeded('alley-v1');
   const hi = st.quality === 'high';
-  let now = ctx.store.get('time') || timeOfDay();
+  // a manual time-of-day choice lasts until the end of the day, then the real clock rules again
+  const saved = ctx.store.get('time');
+  let now = saved?.d === ctx.util.dayKey() ? saved.n : timeOfDay();
   const light = lights(st, now, { size: 22, center: [0, 0, -8] });
   light.sun.shadow.camera.far = 90;
 
@@ -230,6 +260,7 @@ function build(el, ctx) {
       awning(base, lx, 3.0, spot.awning);
     } else if (id === 'room') door(base, lx, true);
     else if (id === 'roof') { door(base, lx, false); }
+    if (id === 'kiosk') kioskBooth(side, spot.z);
     if (id === 'books') bookStall(base, lx);
     if (id === 'cafe') cafe(side, spot.z);
     if (id === 'workshop') workshop(base, lx);
@@ -296,6 +327,20 @@ function build(el, ctx) {
     B.add(new THREE.TorusGeometry(0.42, 0.04, 6, 24), M.metal, { at: [x + 0.7, 1.15, 0.35] }, base);
     for (let i = 0; i < 6; i++) B.add(box(0.84, 0.012, 0.012, 0.004), st.clay('#b0b0b0'), { at: [x + 0.7, 1.15, 0.35], rot: [0, 0, i * Math.PI / 6] }, base);
     B.add(box(0.7, 0.4, 0.45, 0.03), M.wood, { at: [x - 0.7, 0.2, 0.5] }, base);
+  }
+
+  function kioskBooth(side, z) {
+    // a wooden newspaper booth standing on the pavement, papers pegged on a string
+    const base = st.frame(side * (FACADE - 0.75), 0, z, side < 0 ? Math.PI / 2 : -Math.PI / 2);
+    B.add(box(1.7, 1.1, 0.9, 0.05), M.wood, { at: [0, 0.55, 0] }, base);
+    B.add(box(1.8, 0.08, 1.0, 0.03), M.woodD, { at: [0, 1.12, 0.02] }, base);
+    for (const ex of [-0.82, 0.82]) B.add(box(0.08, 1.3, 0.08, 0.02), M.woodD, { at: [ex, 1.75, 0.38] }, base);
+    B.add(box(2.0, 0.1, 1.25, 0.04), st.clay('#a94f36'), { at: [0, 2.45, 0.1], rot: [-0.12, 0, 0] }, base);
+    B.add(box(1.7, 1.25, 0.08, 0.02), M.wood, { at: [0, 1.75, -0.4] }, base);
+    const papers = ['#efe3c6', '#e9dcbc', '#f3e7cd', '#d8b8c5', '#bdcbd5', '#e7d197'].map(c => st.clay(c));
+    for (let i = 0; i < 6; i++) B.add(box(0.24, 0.32, 0.01, 0.004), papers[i], { at: [-0.62 + i * 0.25, 2.05, 0.4], rot: [0, 0, (rnd() - 0.5) * 0.2] }, base);
+    B.add(box(1.5, 0.012, 0.012, 0.004), M.metal, { at: [0, 2.22, 0.4] }, base);
+    for (let i = 0; i < 4; i++) B.add(box(0.32, 0.03 + i * 0.01, 0.42, 0.01), papers[(i + 2) % 6], { at: [-0.5 + i * 0.34, 1.18, 0.1], rot: [0, (rnd() - 0.5) * 0.4, 0] }, base);
   }
 
   function mailbox(side, z) {
@@ -388,7 +433,7 @@ function build(el, ctx) {
     lampPts.push(new THREE.Vector3(x - side * 0.7, 3.4, z));
   }
   const pointLights = [];
-  if (hi) for (const z of [7, -6, -19, -30]) { const pl = new THREE.PointLight(0xffb866, 0, 11, 1.6); pl.position.set(0, 3.6, z); scene.add(pl); pointLights.push(pl); }
+  for (const z of [7, -6, -19, -30]) { const pl = new THREE.PointLight(0xffb866, 0, 11, 1.6); pl.position.set(0, 3.6, z); scene.add(pl); pointLights.push(pl); }
 
   // ---- wires, string lights (زينة) and laundry ----
   const wireMat = st.clay('#241c18');
@@ -479,17 +524,26 @@ function build(el, ctx) {
   }
   applyTime(now);
   if (ui.time) {
-    const onTime = () => { const n = TIMES[(TIMES.indexOf(now) + 1) % TIMES.length]; ctx.store.set('time', n === timeOfDay() ? null : n); applyTime(n); };
+    const onTime = () => { const n = TIMES[(TIMES.indexOf(now) + 1) % TIMES.length]; ctx.store.set('time', n === timeOfDay() ? null : { n, d: ctx.util.dayKey() }); applyTime(n); };
     ui.time.addEventListener('click', onTime);
   }
 
   // ---------- walking ----------
-  let camZ = WALK.max, vel = 0, yaw = 0, yawT = 0, flying = true, t0 = 0;
+  let camZ = lastZ ?? WALK.max, vel = 0, yaw = 0, yawT = 0, flying = true, t0 = 0;
   const look = st.target;
-  camera.position.set(0, 12, Z_FRONT + 10);
-  look.set(0, 2, -4);
-  camera.lookAt(look);
-  st.flyTo([0, WALK.eye, camZ], [0, 1.9, camZ - WALK.ahead], ctx.reduced ? 0 : 2.4, 'power3.inOut').then(() => (flying = false));
+  const back = SPOTS.find(p => p.id === lastPlace);
+  if (back) {
+    // coming back out of a shop: start at its door and step back into the street
+    const [pos, tgt] = doorView(back);
+    camera.position.set(...pos); look.set(...tgt); camera.lookAt(look);
+    st.flyTo([0, WALK.eye, camZ], [0, 1.9, camZ - WALK.ahead], ctx.reduced ? 0 : 1.1, 'power2.out').then(() => (flying = false));
+    ui.hint?.classList.add('gone');
+  } else {
+    camera.position.set(0, 12, Z_FRONT + 10);
+    look.set(0, 2, -4);
+    camera.lookAt(look);
+    st.flyTo([0, WALK.eye, camZ], [0, 1.9, camZ - WALK.ahead], ctx.reduced ? 0 : 2.4, 'power3.inOut').then(() => (flying = false));
+  }
 
   const fit = () => { const a = innerWidth / innerHeight; camera.fov = a < 1 ? clamp(2 * Math.atan(Math.tan((38 * Math.PI / 180) / 2) / a) * 180 / Math.PI, 40, 72) : 42; camera.updateProjectionMatrix(); };
   st.onResize = fit; fit();
@@ -565,9 +619,8 @@ function build(el, ctx) {
     const spot = SPOTS.find(p => p.id === id);
     if (!spot || flying) return;
     flying = true;
-    const s = spot.side;
-    const pos = s === 0 ? [0, 2.2, spot.z + 5.5] : [s * 0.2, 2.3, spot.z + 3.4];
-    const tgt = s === 0 ? [0, 1.8, spot.z] : [s * FACADE, 1.6, spot.z];
+    lastZ = clamp(spot.z + 4, WALK.min, WALK.max); lastPlace = id;
+    const [pos, tgt] = doorView(spot);
     await st.flyTo(pos, tgt, ctx.reduced ? 0 : 1.15, 'power2.inOut');
     ctx.go(id);
   }

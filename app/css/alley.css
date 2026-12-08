@@ -30,3 +30,9 @@
 .alley-flat .alley-hint{display:none}
 .alley-flat .alley-tickets{flex-wrap:wrap;overflow:visible;justify-content:center;margin-top:auto}
 .alley-flat .ticket{width:calc(50% - 6px)}
+
+/* the first-visit letter */
+.alley-letter{text-align:center}
+.alley-letter h2{font-size:var(--fs-2);color:var(--brick);margin:6px 0 8px}
+.alley-letter p.hand{font-size:20px;line-height:1.6;margin:.4em 0}
+.alley-letter .btn{margin-top:10px}
