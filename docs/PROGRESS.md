@@ -10,7 +10,7 @@ Brief: `docs/prompts/claude-code-reboot.md`. Coordination: `docs/COORDINATION.md
 - Phase 1 audit → `docs/AUDIT.md` (15 ranked problems, evidence, labels, confidence, lens).
 
 ## Doing
-- Interactive teaser of «اقلب» (artifact) so the owner can feel it before choosing.
+- Interactive teaser of «اقلب» published (private to owner): https://claude.ai/artifact/ANJLtB8vFNwwPG74W59FhF (source kept in session scratchpad; uses cdnjs three r128 only because it is a claude.ai artifact, not the app). **Asked owner: نمشي بـ«اقلب»؟**
 
 ## Next
 - `docs/VISION.md`, `docs/BRANCHES.md` after the owner picks.
