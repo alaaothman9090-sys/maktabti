@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: write
+  actions: write
 
 concurrency:
   group: engine
@@ -30,6 +31,7 @@ jobs:
           MISTRAL_API_KEY: ${{ secrets.MISTRAL_API_KEY }}
           MISTRAL_MODEL: ${{ vars.MISTRAL_MODEL }}
           WORKERS: ${{ vars.WORKERS }}
+          GH_TOKEN: ${{ github.token }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           OPENROUTER_MODEL: ${{ vars.OPENROUTER_MODEL }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
@@ -37,6 +39,7 @@ jobs:
         run: |
           git config user.name "maktabti-bot"
           git config user.email "maktabti-bot@users.noreply.github.com"
+          keep=1
           for round in 1 2 3 4; do
             RUN_MINUTES=11 python -u -m engine.run | tee run.log
             git add books state
@@ -44,5 +47,7 @@ jobs:
               git commit -q -m "كتب جديدة $(date -u +%Y-%m-%d_%H%M)"
               for i in 1 2 3 4 5; do (git pull -q --rebase -X theirs --autostash || git rebase --abort) && git push -q && break; sleep $((i*5)); done
             fi
-            if grep -qE "stopping:|queue is empty|No AI key" run.log; then break; fi
+            if grep -qE "stopping:|queue is empty|No AI key" run.log; then keep=0; break; fi
           done
+          # still work to do and allowance left: start the next run right away instead of waiting for the hour
+          if [ "$keep" = "1" ]; then gh workflow run engine.yml --ref main || true; fi
