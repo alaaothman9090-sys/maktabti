@@ -6,6 +6,7 @@ Brief: `docs/prompts/claude-code-reboot.md`. Coordination: `docs/COORDINATION.md
 **5 — Ship.** Six places are live at `/maktabti/app/` (alley, kiosk, books, room, café, workshop). Final report: `docs/REPORT.md`. Waiting on the owner for the root switch and on Codex for the garden.
 
 ## Done
+- 2026-12-09: alley polish (68a99d3): places that are not open yet show a «قريّب» board and a closed shutter; open shops' signs light up at night; your own glazed pots from the workshop stand outside its door. `tests/alley.spec.js` checks broken saved data cannot break the hub.
 - 2026-12-09: books (6354bbd), room (7e3fdce), café (546f363), workshop (5eb36df) shipped; each tested on the exact pushed tree (33 tests). `docs/REPORT.md` written.
 - «كشك الجرايد» (2026-12-08, commit c2cc7da): a daily old-style newspaper whose news is the user's own memories; welcome letter on first visit; leaving a place returns you to its door.
 - ADRs 0001–0007, `docs/BACKLOG.md`, `docs/COORDINATION.md`, Codex tasks 01–03 (commit 17f94bf).
@@ -16,11 +17,12 @@ Brief: `docs/prompts/claude-code-reboot.md`. Coordination: `docs/COORDINATION.md
 - Phase 1 audit → `docs/AUDIT.md` (15 ranked problems, evidence, labels, confidence, lens).
 
 ## Doing
+- Claude subagents (two at a time): «السطوح» (Z-16) and «البوستة» (Z-17). Each ships after review and tests.
 - Waiting for the owner: try the app; paste `docs/codex/01-garden.md` into Codex; answer «نخلي الرابط الأساسي يفتح زمان؟».
 
 ## Next
 - Review and merge Codex PRs (garden, folk sayings, QR), then wire Z-10 and Z-11.
-- Alley polish (Z-12); real-phone check (Z-20).
+- Alley ambient sound (rest of Z-12); real-phone check (Z-20).
 
 ## Blockers / decisions waiting on the owner
 - Engine fixes that need approval (audit #5, #7, #14): Gutenberg mirror, no work files in git, Egypt life+50 check.
