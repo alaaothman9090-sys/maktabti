@@ -7,6 +7,7 @@ import { encode, decode, nextStart, DURATIONS, digits } from './session.js';
 import { faceDown, keepAwake } from './sensors.js';
 import { alarmClock, setClock, bigGlass } from './art.js';
 import { head, mins, durName, clockTime, mmss } from './bits.js';
+import { qrMatrix, qrSvg } from '../../lib/qr.js';
 
 const LIFT_MS = 3000;   // face-up longer than this after the start = lifted
 const GRACE_MS = 10000; // the first seconds after the start (or after joining late) are free: time to flip it
@@ -40,7 +41,8 @@ export function teaSetup(host, { ctx, clock }) {
   const pick = d => { dur = d; ctx.store.set('teaDur', d); host.querySelectorAll('.cafe-dur').forEach(b => b.setAttribute('aria-checked', String(+b.dataset.dur === d))); };
   host.querySelector('.cafe-durs-row').addEventListener('click', e => { const b = e.target.closest('[data-dur]'); if (b) pick(+b.dataset.dur); });
   host.querySelector('[data-act="host"]').addEventListener('click', () => {
-    const code = encode(nextStart(clock.now()), dur);
+    const start = nextStart(clock.now()), code = encode(start, dur);
+    ctx.store.set('teaHost', { code, start }); // this phone opened it: its waiting screen shows the QR ticket
     ctx.go(`cafe/tea/${code}`);
   });
   const input = host.querySelector('.cafe-codein');
@@ -69,6 +71,8 @@ export function teaSession(host, { ctx, clock, fake }, code) {
   let release = null, sensor = null, timer = 0;
   const on = (t, ev, fn, o) => { t.addEventListener(ev, fn, o); offs.push(() => t.removeEventListener(ev, fn, o)); };
   const records = () => ctx.store.get('teaDone', {});
+  const hosting = (h => !!h && h.code === T.code && h.start === T.start)(ctx.store.get('teaHost', null));
+  let qr = null, printed = false;
 
   host.innerHTML = `${head()}<div class="cafe-tea" data-cafe-start="${T.start}" data-cafe-code="${esc(T.code)}" data-phase=""><div class="cafe-stage"></div>
     ${fake ? `<div class="cafe-fake" data-cafe-fake><b>تجربة</b>
@@ -184,14 +188,44 @@ export function teaSession(host, { ctx, clock, fake }, code) {
     fake: 'وضع التجربة: استعمل الزراير اللي تحت.',
   }[T.mode] || '');
 
+  // The host's QR: the address of this session (#/cafe/tea/<code>), so a phone camera opens it directly.
+  // Made once; px is a whole number of pixels per module (at least 200 px), quiet zone of 4 modules.
+  function qrCode() {
+    if (qr != null) return qr;
+    qr = '';
+    const url = new URL('#/cafe/tea/' + T.code, location.href.split('#')[0]).href;
+    for (const ecc of ['M', 'L']) {
+      try {
+        const n = qrMatrix(url, { ecc }).size + 8;
+        qr = qrSvg(url, { ecc, px: n * Math.max(4, Math.ceil(216 / n)), margin: 4 });
+        break;
+      } catch { /* a very long address: the digits under it still work */ }
+    }
+    return qr;
+  }
+  function ticketView() {
+    const svg = qrCode(), anim = !printed && !ctx.reduced;
+    printed = true;
+    return `<section class="cafe-ticket${anim ? ' is-printing' : ''}" data-cafe-qr aria-label="تذكرة القعدة">
+        <header class="cafe-ticket-head"><span>قهوة الحارة</span><b>تذكرة قعدة</b><span>${esc(durName(T.dur))}</span></header>
+        ${svg ? `<figure class="cafe-qr"><div class="cafe-qr-code">${svg}</div>
+          <figcaption class="hand">صحابك يصوّروه بكاميرا الموبايل</figcaption></figure>` : ''}
+        <div class="cafe-ticket-stub">
+          <b class="cafe-code" aria-label="الكود ${esc(T.code)}">${esc(ar(T.code))}</b>
+          <span class="cafe-small">${svg ? 'أو يكتبوا الأربع أرقام دول' : 'قولّهم الأربع أرقام دول'} · تبدأ الساعة ${esc(clockTime(T.start))}</span>
+          <button type="button" class="btn ghost cafe-share" data-act="share">ابعت اللينك لصحابك</button>
+        </div>
+      </section>`;
+  }
+
   function waitView(t) {
     const late = t >= T.start;
-    return `<section class="cafe-codecard paper edge">
+    return `${hosting ? ticketView() : `<section class="cafe-codecard paper edge">
         <span class="cafe-small">كود القعدة</span>
         <b class="cafe-code" aria-label="الكود ${esc(T.code)}">${ar(T.code)}</b>
         <span class="cafe-small">${esc(durName(T.dur))} · تبدأ الساعة ${esc(clockTime(T.start))}</span>
         <button type="button" class="btn ghost cafe-share" data-act="share">ابعت اللينك لصحابك</button>
-      </section>
+      </section>`}
       <div class="cafe-clockwrap">${alarmClock()}</div>
       <p class="cafe-count" data-count aria-hidden="true"></p>
       <p class="cafe-say">${late ? 'القعدة بدأت! اقلبه بسرعة' : 'حطّوا الموبايلات على وشّها'}</p>

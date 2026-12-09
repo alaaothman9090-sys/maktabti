@@ -1,6 +1,9 @@
 // «القهوة»: the café table, the face-down tea game (with the ?fake test hook) and the shared puzzle.
 import { test, expect } from '@playwright/test';
 import { shadowKey, parseCells } from '../app/js/branches/cafe/shape.js';
+import { createRequire } from 'node:module';
+
+const JSQR = createRequire(import.meta.url).resolve('jsqr'); // devDependency, only for reading QR pixels in tests
 
 function watchErrors(page) {
   const errors = [];
@@ -65,6 +68,74 @@ test('tea: the host gets a code and a friend with the same code gets the same st
   await b.page.goto('./?fake=1#/cafe/tea/1234');
   await expect(b.page.locator('.cafe-title')).toContainText('الكود ده مش مظبوط');
   for (const x of [a, b, c]) { expect(x.errors, x.errors.join('\n')).toEqual([]); await x.context.close(); }
+});
+
+test('tea: the host shows a QR ticket; a camera reading it opens the same session as the typed code', async ({ browser }) => {
+  const a = await open(browser, './?fake=1#/cafe/tea');
+  await a.page.locator('[data-act="host"]').click();
+  const ticket = a.page.locator('[data-cafe-qr]');
+  await expect(ticket).toBeVisible();
+  const code = await a.page.locator('[data-cafe-code]').getAttribute('data-cafe-code');
+  const start = await a.page.locator('[data-cafe-code]').getAttribute('data-cafe-start');
+  await expect(ticket.locator('.cafe-code')).toHaveText(code.replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d])); // the digits under it
+  const svg = ticket.locator('.cafe-qr-code svg');
+  await expect(svg).toHaveAttribute('aria-label', 'كود للانضمام');
+  const box = await svg.boundingBox();
+  expect(box.width).toBeGreaterThanOrEqual(200);
+  expect(Math.abs(box.width - box.height)).toBeLessThan(1);
+
+  // read the rendered pixels of the ticket (a screenshot, as a camera would) with jsQR
+  const png = await ticket.screenshot({ animations: 'disabled' });
+  await a.page.addScriptTag({ path: JSQR });
+  const url = await a.page.evaluate(async b64 => {
+    const img = new Image();
+    img.src = `data:image/png;base64,${b64}`;
+    await img.decode();
+    const c = document.createElement('canvas');
+    c.width = img.naturalWidth; c.height = img.naturalHeight;
+    const g = c.getContext('2d');
+    g.drawImage(img, 0, 0);
+    const d = g.getImageData(0, 0, c.width, c.height);
+    return globalThis.jsQR(d.data, d.width, d.height)?.data ?? null;
+  }, png.toString('base64'));
+  expect(url).toMatch(new RegExp(`#/cafe/tea/${code}$`));
+  expect(new URL(url).origin).toBe(new URL(a.page.url()).origin);
+  expect(url.split('#')[0]).toBe(a.page.url().split('#')[0]);
+
+  // a friend's phone opens that address; another friend types the code: both reach the same waiting screen
+  const b = await open(browser, url);
+  const c = await open(browser, './?fake=1#/cafe/tea');
+  await c.page.locator('#cafe-tea-code').fill(code);
+  await c.page.locator('[data-act="join"]').click();
+  for (const x of [b, c]) {
+    await expect(x.page.locator('[data-cafe-code]')).toHaveAttribute('data-cafe-start', start);
+    await expect(x.page.locator('[data-cafe-code]')).toHaveAttribute('data-cafe-code', code);
+    await expect(x.page.locator('[data-phase="wait"]')).toBeVisible();
+    await expect(x.page.locator('[data-act="arm"]')).toBeVisible();
+    await expect(x.page.locator('[data-cafe-qr]')).toHaveCount(0); // only the host's phone shows the ticket
+    expect(new URL(x.page.url()).hash).toBe(`#/cafe/tea/${code}`);
+  }
+  // the host's ticket stays after a reload, and after «جاهز»
+  await a.page.reload();
+  await ready(a.page);
+  await a.page.locator('[data-act="arm"]').click();
+  await expect(a.page.locator('[data-status]')).toBeVisible();
+  await expect(a.page.locator('[data-cafe-qr] svg')).toBeVisible();
+  for (const x of [a, b, c]) { expect(x.errors, x.errors.join('\n')).toEqual([]); await x.context.close(); }
+});
+
+test('tea: with reduced motion the QR ticket does not animate', async ({ browser }) => {
+  const context = await browser.newContext({ reducedMotion: 'reduce' });
+  const page = await context.newPage();
+  const errors = watchErrors(page);
+  await page.goto('./?fake=1#/cafe/tea');
+  await ready(page);
+  await page.locator('[data-act="host"]').click();
+  await expect(page.locator('[data-cafe-qr]')).toBeVisible();
+  await expect(page.locator('[data-cafe-qr]')).not.toHaveClass(/is-printing/);
+  expect(await page.locator('[data-cafe-qr]').evaluate(el => getComputedStyle(el).animationName)).toBe('none');
+  expect(errors, errors.join('\n')).toEqual([]);
+  await context.close();
 });
 
 test('tea: the lifted phone pays, the phone that stays down wins and its minutes are saved', async ({ browser }) => {

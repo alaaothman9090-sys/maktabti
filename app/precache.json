@@ -1,6 +1,6 @@
 {
-"v": "0f841a9cb45e",
-"bytes": 2765984,
+"v": "62e858d9a0a3",
+"bytes": 2782892,
 "files": [
 "./",
 "css/alley.css",
@@ -91,6 +91,7 @@
 "js/core/three-kit.js",
 "js/core/ui.js",
 "js/core/util.js",
+"js/lib/qr.js",
 "manifest.webmanifest",
 "packs/bios.json",
 "packs/library.json",
