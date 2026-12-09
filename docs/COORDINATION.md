@@ -24,9 +24,9 @@ Read this after `docs/PROGRESS.md` when a session restarts. Tasks are defined in
 | Z-16 roof «السطوح» | Claude subagent | done, shipped | commit 58ddb77; 42 tests pass on the shipped tree; `app/js/branches/roof/**`, `app/css/roof.css`, `tests/roof.spec.js` |
 | Z-17 post «البوستة» | Claude subagent | done, shipped | commit e2ac5e0; navigator.share untested on a real phone; `app/js/branches/post/**`, `app/css/post.css`, `tests/post.spec.js` |
 | Z-18 family «بيت جدّو» | Claude subagent | done, shipped | commit 98919b5; real phone mic untested |
-| Z-07 garden | Codex | waiting for the owner to paste `docs/codex/01-garden.md` | |
-| Z-08 folk proverbs | Codex | queued (`02-folk-sayings.md`) | paste after 01 |
-| Z-09 QR | Codex | queued (`03-qr-encoder.md`) | paste after 02 |
+| Z-07 garden | Claude subagent (took over from Codex) | building | owner asked to finish in this session |
+| Z-08 folk proverbs | coordinator (took over from Codex) | done, shipped | commit 7b3a3ab; Z-10 wired in the same commit |
+| Z-09 QR + Z-11 café join | Claude subagent (took over from Codex) | building | |
 
 ## Codex queue (one at a time)
 1. `docs/codex/01-garden.md` → PR from `codex/garden`

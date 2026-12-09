@@ -9,7 +9,7 @@ export const places = [
   { id: 'books', name: 'سور الأزبكية', blurb: 'كتب زمان بأغلفتها، وصندوق الدنيا', tint: 'var(--place-books)', module: './books/index.js', status: 'live' },
   { id: 'cafe', name: 'القهوة', blurb: 'كوباية الشاي المقلوبة وفزورة اللمّة', tint: 'var(--place-cafe)', module: './cafe/index.js', status: 'live' },
   { id: 'workshop', name: 'الورشة', blurb: 'العجلة: اسأل وسيب العجلة تختار', tint: 'var(--place-workshop)', module: './workshop/index.js', status: 'live' },
-  { id: 'garden', name: 'الجنينة', blurb: 'تلات أصص زرع بيستنوك', tint: 'var(--place-garden)', module: './garden/index.js', status: 'soon' },
+  { id: 'garden', name: 'الجنينة', blurb: 'تلات أصص زرع بيستنوك', tint: 'var(--place-garden)', module: './garden/index.js', status: 'live' },
   { id: 'roof', name: 'السطوح', blurb: 'الحمام والسما والطيارة الورق', tint: 'var(--place-roof)', module: './roof/index.js', status: 'live' },
   { id: 'post', name: 'البوستة', blurb: 'جوابات بخط إيدك لحد بتحبه', tint: 'var(--place-post)', module: './post/index.js', status: 'live' },
   { id: 'family', name: 'بيت جدّو', blurb: 'حكايات وألعاب للعيلة كلها', tint: 'var(--place-family)', module: './family/index.js', status: 'live' },
