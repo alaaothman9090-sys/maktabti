@@ -7,7 +7,7 @@ export const SLOW = 0.05, JERK = 1.6;
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
 export function makeKite({ duration = 120, calm = 9 } = {}) {
-  const k = { state: 'ready', alt: 0.08, x: 0, vx: 0, roll: 0, wobble: 0, energy: 0, t: 0, flown: 0, wind: 1, jerked: false, dove: false };
+  const k = { state: 'ready', alt: 0.08, peak: 0.08, x: 0, vx: 0, roll: 0, wobble: 0, energy: 0, t: 0, flown: 0, wind: 1, jerked: false, dove: false };
   let events = [];
   const emit = e => events.push(e);
   return {
@@ -40,6 +40,7 @@ export function makeKite({ duration = 120, calm = 9 } = {}) {
       v -= k.wobble * 0.26;
       if (k.state === 'landing') v = Math.min(v, -0.03 - (1 - k.wind) * 0.12);
       k.alt = clamp(k.alt + v * dt, k.state === 'landing' ? -0.4 : 0.02, 1);
+      if (k.state === 'flying') k.peak = Math.max(k.peak, k.alt);
       k.energy *= Math.exp(-dt * 1.1);
       k.wobble = Math.max(0, k.wobble - dt * (k.jerked ? 0.08 : 0.2));
       if (k.wobble >= 1 && !k.dove) { k.dove = true; emit('dive'); }
@@ -50,7 +51,7 @@ export function makeKite({ duration = 120, calm = 9 } = {}) {
       k.roll = Math.sin(k.t * 1.1) * 0.07 + k.vx * 0.5 + Math.sin(k.t * 6.3) * k.wobble * 0.75;
       if (k.state === 'landing' && k.alt <= -0.39) { k.state = 'done'; emit('done'); }
     },
-    pose() { return { alt: k.alt, x: k.x, roll: k.roll, t: k.t, wobble: k.wobble, wind: k.wind, energy: k.energy, visible: k.state !== 'rest' && k.state !== 'done' }; },
+    pose() { return { alt: k.alt, peak: k.peak, x: k.x, roll: k.roll, t: k.t, wobble: k.wobble, wind: k.wind, energy: k.energy, visible: k.state !== 'rest' && k.state !== 'done' }; },
     take() { const e = events; events = []; return e; },
   };
 }
