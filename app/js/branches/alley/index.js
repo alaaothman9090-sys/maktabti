@@ -3,6 +3,8 @@
 // (few draw calls); only small animated pieces (laundry, bulbs, pigeons, cat) are separate meshes.
 import { THREE, stage, lights } from '../../core/three-kit.js';
 import { h, esc, ar, calendarDates, timeOfDay, clamp, seeded } from '../../core/util.js';
+import { store } from '../../core/store.js';
+import { unpack, glazeById, T as WALL_T, FLOOR as POT_FLOOR } from '../workshop/clay.js';
 
 const PAL = {
   walls: ['#e6c29a', '#d99b82', '#a8cabd', '#e7d197', '#bdcbd5', '#d8b8c5', '#cdd5a6', '#ead8b6', '#c9a98c'],
@@ -148,6 +150,9 @@ function build(el, ctx) {
   const hotspots = new THREE.Group(); scene.add(hotspots);
   const signs = [];
   const windows = [];
+  // which places are open: soon ones get a «قريّب» plank and a rolled-down shutter, open ones a sign that lights up at night
+  const soon = new Set(ctx.places.filter(p => p.status === 'soon').map(p => p.id));
+  const signMats = [], signLamps = [];
 
   for (const side of [-1, 1]) {
     let z = Z_FRONT;
@@ -253,8 +258,9 @@ function build(el, ctx) {
     const lx = side * (spot.z - zc);
     const id = spot.id;
     if (spot.awning) {
-      // shop front: lit interior, frame, awning
-      B.add(box(2.5, 2.3, 0.1, 0.03), M.inside, { at: [lx, 1.35, 0.03] }, base);
+      // shop front: lit interior (or a closed shutter if it is not open yet), frame, awning
+      if (soon.has(id)) shutterDown(base, lx);
+      else B.add(box(2.5, 2.3, 0.1, 0.03), M.inside, { at: [lx, 1.35, 0.03] }, base);
       B.add(box(2.8, 0.22, 0.16, 0.04), M.woodD, { at: [lx, 2.55, 0.08] }, base);
       for (const ex of [-1, 1]) B.add(box(0.16, 2.5, 0.16, 0.04), M.woodD, { at: [lx + ex * 1.32, 1.25, 0.08] }, base);
       awning(base, lx, 3.0, spot.awning);
@@ -276,7 +282,41 @@ function build(el, ctx) {
     for (const r of [0, Math.PI]) {
       const s = st.label(text, { w: 1.5, h: 0.5, bg, at: [x, y, z + (r ? -0.045 : 0.045)], rot: [0, r, 0] });
       s.userData.place = id; signs.push(s);
+      if (!soon.has(id)) litSign(s);
     }
+    if (soon.has(id)) soonPlank(x, y - 0.62, z, id);
+    else {
+      // a little hooded lamp over the sign
+      B.add(box(0.05, 0.05, 0.3, 0.01), M.metal, { at: [x, y + 0.42, z] });
+      B.add(new THREE.ConeGeometry(0.13, 0.12, 6), M.metal, { at: [x, y + 0.5, z] });
+      B.add(new THREE.SphereGeometry(0.06, 8, 6), M.lamp, { at: [x, y + 0.41, z] });
+      signLamps.push(new THREE.Vector3(x, y + 0.36, z));
+    }
+  }
+
+  /** At night an open shop's sign glows with its own colours. */
+  function litSign(mesh) {
+    const m = mesh.material;
+    m.emissive = new THREE.Color('#ffffff'); m.emissiveMap = m.map; m.emissiveIntensity = 0;
+    signMats.push(m);
+  }
+
+  /** A small board hung on two strings under the sign of a place that is not open yet. */
+  function soonPlank(x, y, z, id) {
+    for (const dx of [-0.28, 0.28]) B.add(box(0.012, 0.3, 0.012, 0.004), M.metal, { at: [x + dx, y + 0.16, z] });
+    B.add(box(0.8, 0.36, 0.09, 0.02), M.woodD, { at: [x, y - 0.06, z] });
+    for (const r of [0, Math.PI]) {
+      const s = st.label('قريّب', { w: 0.7, h: 0.28, bg: '#e9dcbc', color: '#7d3624', border: '#7d3624', font: 'Ruqaa', at: [x, y - 0.06, z + (r ? -0.052 : 0.052)], rot: [0, r, 0] });
+      s.userData.place = id; signs.push(s);
+    }
+  }
+
+  /** A shop that is not open yet: the corrugated iron shutter is down, with a padlock. */
+  function shutterDown(base, x) {
+    B.add(box(2.5, 2.3, 0.1, 0.02), st.clay('#7f8c8a'), { at: [x, 1.35, 0.06] }, base);
+    for (let i = 0; i < 14; i++) B.add(box(2.5, 0.025, 0.12, 0.005), st.clay('#5f6c6a'), { at: [x, 0.3 + i * 0.16, 0.08] }, base);
+    B.add(box(2.6, 0.12, 0.14, 0.02), M.metal, { at: [x, 0.24, 0.09] }, base);
+    B.add(box(0.12, 0.14, 0.06, 0.02), st.clay('#b08a3a', { rough: 0.4 }), { at: [x, 0.36, 0.16] }, base);
   }
 
   function hotspot(x, y, z, w, hh, d, id) {
@@ -327,6 +367,37 @@ function build(el, ctx) {
     B.add(new THREE.TorusGeometry(0.42, 0.04, 6, 24), M.metal, { at: [x + 0.7, 1.15, 0.35] }, base);
     for (let i = 0; i < 6; i++) B.add(box(0.84, 0.012, 0.012, 0.004), st.clay('#b0b0b0'), { at: [x + 0.7, 1.15, 0.35], rot: [0, 0, i * Math.PI / 6] }, base);
     B.add(box(0.7, 0.4, 0.45, 0.03), M.wood, { at: [x - 0.7, 0.2, 0.5] }, base);
+    potBench(base, x + 0.45);
+  }
+
+  /** Your own pots from the workshop, drying on a plank outside its door (two plain ones until you make some). */
+  function potBench(base, x) {
+    B.add(box(1.5, 0.06, 0.4, 0.02), M.wood, { at: [x, 0.42, 0.75] }, base);
+    for (const ex of [-0.6, 0.6]) B.add(box(0.2, 0.39, 0.3, 0.02), M.stone, { at: [x + ex, 0.195, 0.75] }, base);
+    let list = store.ns('workshop').get('pots', []);
+    if (!Array.isArray(list)) list = [];
+    const mine = list.map(p => p && typeof p === 'object' ? { m: unpack(p), hex: glazeById(p.g).hex } : {}).filter(p => p.m).slice(-3);
+    const show = mine.length ? mine : [0.62, 0.45].map((k, i) => ({ m: unpack({ r: Array.from({ length: 28 }, (_, j) => { const t = j / 27; return 0.07 + 0.12 * Math.sin(Math.PI * (0.15 + t * 0.7)) * k - (t > 0.85 ? (t - 0.85) * 0.5 : 0); }), H: 0.3 + i * 0.12, o: 1 }), hex: '#cf8a5c' }));
+    const step = 1.4 / show.length;
+    show.forEach((p, i) => {
+      const k = 1.15, mat = st.clay(p.hex, { rough: p.hex === '#cf8a5c' ? 0.9 : 0.35 });
+      B.add(potGeometry(p.m, hi ? 16 : 10), mat, { at: [x - 0.7 + step * (i + 0.5), 0.45, 0.75], rot: [0, rnd() * 6, 0], scale: [k, k, k] }, base);
+    });
+  }
+
+  /** A lathe from the workshop's clay model: outside wall up, then (if opened) the inside wall back down. */
+  function potGeometry(m, seg) {
+    const n = m.r.length, pts = [new THREE.Vector2(0.001, 0)];
+    for (let i = 0; i < n; i++) pts.push(new THREE.Vector2(m.r[i], (i / (n - 1)) * m.H));
+    if (m.open > 0.5) {
+      for (let i = n - 1; i >= 0; i--) {
+        const y = (i / (n - 1)) * m.H;
+        if (y < POT_FLOOR) break;
+        pts.push(new THREE.Vector2(Math.max(m.r[i] - WALL_T, 0.004), y));
+      }
+      pts.push(new THREE.Vector2(0.001, POT_FLOOR));
+    } else pts.push(new THREE.Vector2(0.001, m.H));
+    return new THREE.LatheGeometry(pts, seg);
   }
 
   function kioskBooth(side, z) {
@@ -464,6 +535,7 @@ function build(el, ctx) {
   };
   const winPts = windows.map(m => new THREE.Vector3().setFromMatrixPosition(m));
   const lampGlow = glowCloud([...lampPts], 0xffc27a, 2.6);
+  const signGlow = glowCloud(signLamps, 0xffd690, 1.2);
   const winGlow = glowCloud(winPts, 0xff9f4a, 1.8);
   const bulbGlow = glowCloud(bulbs, 0xffd690, 0.9);
 
@@ -513,6 +585,8 @@ function build(el, ctx) {
     M.inside.emissiveIntensity = 0.12 + win * 0.55;
     M.lamp.emissiveIntensity = 0.4 + win * 1.8;
     lampGlow.material.opacity = win * 0.95;
+    signGlow.material.opacity = win * 0.8;
+    signMats.forEach(m => (m.emissiveIntensity = win * 0.55));
     winGlow.material.opacity = win * 0.5;
     bulbGlow.material.opacity = 0.15 + win * 0.75;
     bulbMesh.material.color.setScalar(0.55 + win * 0.6);
