@@ -36,5 +36,7 @@ jobs:
         run: for f in $(find app/js tests -name '*.js'); do node --check "$f" || exit 1; done
       - name: Offline list is up to date
         run: python3 tools/build_precache.py --check
+      - name: Folk proverbs are valid
+        run: python3 tools/check_folk_sayings.py
       - run: npx playwright install --with-deps chromium
       - run: npx playwright test --trace off

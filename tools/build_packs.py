@@ -94,6 +94,12 @@ def main():
 
     # Lines for the wall calendar (النتيجة): the moral of each kept story, written by the project itself.
     sayings = [{'text': s['take'], 'from': s['t']} for s in stories if s['take'] and len(s['take']) < 140]
+    # ...and traditional Egyptian folk proverbs with our own short explanation (tools/data/folk_sayings.json,
+    # checked by tools/check_folk_sayings.py).
+    folk = Path(__file__).resolve().parent / 'data' / 'folk_sayings.json'
+    if folk.exists():
+        for f in json.loads(folk.read_text(encoding='utf-8'))['items']:
+            sayings.append({'text': f['text'], 'meaning': f['meaning'], 'kind': 'folk', 'id': f['id']})
 
     OUT.mkdir(parents=True, exist_ok=True)
     def write(name, obj):

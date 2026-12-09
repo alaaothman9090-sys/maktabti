@@ -5,7 +5,7 @@ import { h, esc, ar, dayKey, calendarDates, seeded, buzz } from '../../core/util
 import { feluccaPrint } from './art.js';
 import { sheetDates } from './scene.js';
 
-const FALLBACK = { text: 'الصبر مفتاح الفرج.', from: '' };
+const FALLBACK = { text: 'كل عقدة وليها حلّال', meaning: 'مفيش مشكلة ملهاش حل.', kind: 'folk' };
 
 /** «يوم واحد / يومين / ٣ أيام / ١١ يوم» */
 export function daysAr(n) { return n === 1 ? 'يوم واحد' : n === 2 ? 'يومين' : n <= 10 ? `${ar(n)} أيام` : `${ar(n)} يوم`; }
@@ -84,7 +84,7 @@ export function calendarView({ ctx, sound, life: L, refreshCalendar }) {
     return items.length ? items[Math.floor(rnd() * items.length)] : FALLBACK;
   }).catch(() => FALLBACK).then(s => {
     $('.room-b-say').textContent = s.text;
-    $('.room-b-from').textContent = s.from ? `من حكاية «${s.from}»` : '';
+    $('.room-b-from').textContent = s.kind === 'folk' ? `مثل شعبي: ${s.meaning || ''}` : s.from ? `من حكاية «${s.from}»` : '';
     return s;
   });
 

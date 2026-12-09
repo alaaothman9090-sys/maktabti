@@ -71,7 +71,7 @@ export default {
             <section class="kiosk-col">
               ${story ? `<h4>حكاية العدد</h4><p class="kiosk-story-t">${esc(story.t)}</p><p class="kiosk-story">${esc(para).slice(0, 260)}${para.length > 260 ? '…' : ''}</p>
               <a class="btn ghost" href="#/books/box/${esc(story.id)}">كمّل الحكاية في صندوق الدنيا</a>` : ''}
-              ${saying ? `<h4>كلمة النهارده</h4><p class="kiosk-saying hand">«${esc(saying.text)}»</p>` : ''}
+              ${saying ? `<h4>${saying.kind === 'folk' ? 'مثل النهارده' : 'كلمة النهارده'}</h4><p class="kiosk-saying hand">«${esc(saying.text)}»</p>${saying.meaning ? `<p class="kiosk-saying-m">${esc(saying.meaning)}</p>` : ''}` : ''}
             </section>
           </div>
           <section class="kiosk-ads"><h4>إعلانات مبوّبة</h4>

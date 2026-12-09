@@ -19,6 +19,7 @@
 .kiosk-story-t{font-weight:700;margin:0}
 .kiosk-story{margin:2px 0 8px}
 .kiosk-saying{font-size:21px;line-height:1.5;color:var(--brick-d);margin:2px 0}
+.kiosk-saying-m{font-size:15px;line-height:1.5;color:var(--ink-2);margin:0}
 .kiosk .btn.ghost{font-size:14px;min-height:40px;padding:4px 10px;color:var(--ink)}
 .kiosk-ads{margin-top:10px;border-top:3px double var(--ink)}
 .kiosk-ads-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
