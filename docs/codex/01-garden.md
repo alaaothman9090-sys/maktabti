@@ -1,5 +1,8 @@
 # Codex task 01 — «الجنينة» (the garden), habits as clay pots that never die
 
+> **Status: done by Claude Code on 2026-12-09 (commit 0c1a126); do not paste this task.** The owner asked to finish
+> everything inside the session, so the coordinator took the Codex queue over.
+
 **Branch:** `codex/garden` · **Open a PR from branch `codex/garden` into `main`.** Estimated size: 1.5–2 h.
 
 ## Context (read this, then `AGENTS.md` and `docs/ARCHITECTURE.md`)

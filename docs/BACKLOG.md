@@ -12,12 +12,12 @@ Code (coordinator or a subagent), **CX** = Codex (task file in `docs/codex/`, pa
 | Z-04 | «أوضتي»: النتيجة, التليفزيون (9 cards → انتهى الإرسال), album, drawer | CC (subagent) | `app/js/branches/room/**`, `app/css/room.css`, `tests/room.spec.js` | calendar tears once a day; TV ends; album shows memories; drawer changes quality |
 | Z-05 | «القهوة»: face-down tea game by clock + code, فزورة اللمّة | CC (subagent) | `app/js/branches/cafe/**`, `app/css/cafe.css`, `tests/cafe.spec.js` | two phones with one code start together; lifted phone pays; minutes recorded |
 | Z-06 | «الورشة»: pottery wheel, slow vs fast drags, kiln, glaze, shelf | CC (subagent) | `app/js/branches/workshop/**`, `app/css/workshop.css`, `tests/workshop.spec.js` | flicks collapse clay; finished pot persists on the shelf; 3 lumps a day |
-| Z-07 | «الجنينة»: 3 habit pots that never die | CX `docs/codex/01-garden.md` | `app/js/branches/garden/**`, `app/css/garden.css`, `tests/garden.spec.js` | see the task file |
-| Z-08 | 150 Egyptian folk proverbs with meanings | CX `docs/codex/02-folk-sayings.md` | `tools/data/folk_sayings.json`, `tools/check_folk_sayings.py` | validator prints OK 150 |
-| Z-09 | QR encoder with no library | CX `docs/codex/03-qr-encoder.md` | `app/js/lib/qr.js`, `tests/qr.spec.js` | jsQR decodes every test input |
-| Z-10 | Wire folk proverbs into `sayings.json` | CC | `tools/build_packs.py`, `app/packs/sayings.json` | after Z-08; the calendar shows both kinds, labelled |
-| Z-11 | Café join by QR | CC | `app/js/branches/cafe/**` | after Z-09; scanning opens `#/cafe/tea/<code>` |
-| Z-12 | Alley polish: ambient sound (Web Audio, off by default), pigeons land, signs light up for live places | CC | `app/js/branches/alley/**` | no frame drops on `low`; sound respects the drawer setting |
+| Z-07 | «الجنينة»: 3 habit pots that never die | CX `docs/codex/01-garden.md` | `app/js/branches/garden/**`, `app/css/garden.css`, `tests/garden.spec.js` | see the task file · **done** (0c1a126) |
+| Z-08 | 150 Egyptian folk proverbs with meanings | CX `docs/codex/02-folk-sayings.md` | `tools/data/folk_sayings.json`, `tools/check_folk_sayings.py` | validator prints OK 150 · **done** (7b3a3ab) |
+| Z-09 | QR encoder with no library | CX `docs/codex/03-qr-encoder.md` | `app/js/lib/qr.js`, `tests/qr.spec.js` | jsQR decodes every test input · **done** (10f2e2d) |
+| Z-10 | Wire folk proverbs into `sayings.json` | CC | `tools/build_packs.py`, `app/packs/sayings.json` | after Z-08; the calendar shows both kinds, labelled · **done** (7b3a3ab) |
+| Z-11 | Café join by QR | CC | `app/js/branches/cafe/**` | after Z-09; scanning opens `#/cafe/tea/<code>` · **done** (10f2e2d) |
+| Z-12 | Alley polish: ambient sound (Web Audio, off by default), pigeons land, signs light up for live places | CC | `app/js/branches/alley/**` | no frame drops on `low`; sound respects the drawer setting · **done** (68a99d3, 8f23842) |
 | Z-13 | Release novels n1 and n8: replace the one quoted verse/hadith line each with neutral wording, or the exact text from a verified dataset | OW decides, then CC | `tools/build_packs.py` | the novels ship; held.json shrinks |
 | Z-14 | Old root `sw.js` ignores `/app/` | OW approval, then CC | `sw.js` (old app) | the old worker never answers for `/maktabti/app/` |
 | Z-15 | Engine fixes (Gutenberg mirror, no work files in git, Egypt life+50 check, cron chain) | OW approval, then CC | `engine/**`, `.github/workflows/engine.yml` | see AUDIT #5–#7, #14 |

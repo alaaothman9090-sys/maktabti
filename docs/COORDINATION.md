@@ -24,14 +24,13 @@ Read this after `docs/PROGRESS.md` when a session restarts. Tasks are defined in
 | Z-16 roof «السطوح» | Claude subagent | done, shipped | commit 58ddb77; 42 tests pass on the shipped tree; `app/js/branches/roof/**`, `app/css/roof.css`, `tests/roof.spec.js` |
 | Z-17 post «البوستة» | Claude subagent | done, shipped | commit e2ac5e0; navigator.share untested on a real phone; `app/js/branches/post/**`, `app/css/post.css`, `tests/post.spec.js` |
 | Z-18 family «بيت جدّو» | Claude subagent | done, shipped | commit 98919b5; real phone mic untested |
-| Z-07 garden | Claude subagent (took over from Codex) | building | owner asked to finish in this session |
+| Z-07 garden | Claude subagent (took over from Codex) | done, shipped | commit 0c1a126; 73 tests pass on the shipped tree |
 | Z-08 folk proverbs | coordinator (took over from Codex) | done, shipped | commit 7b3a3ab; Z-10 wired in the same commit |
-| Z-09 QR + Z-11 café join | Claude subagent (took over from Codex) | building | |
+| Z-09 QR + Z-11 café join | Claude subagent (took over from Codex) | done, shipped | commit 10f2e2d; real phone camera untested |
 
-## Codex queue (one at a time)
-1. `docs/codex/01-garden.md` → PR from `codex/garden`
-2. `docs/codex/02-folk-sayings.md` → PR from `codex/folk-sayings`
-3. `docs/codex/03-qr-encoder.md` → PR from `codex/qr`
+## Codex queue
+Empty. The three Codex tasks were done by Claude in this session at the owner's request (see the status note at the top
+of each file in `docs/codex/`). New Codex tasks go here, one at a time.
 
 ## Merged PRs
 (none yet)

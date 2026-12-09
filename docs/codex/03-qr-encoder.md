@@ -1,5 +1,8 @@
 # Codex task 03 — A tiny QR code encoder (no library) for joining café games
 
+> **Status: done by Claude Code on 2026-12-09 (commit 10f2e2d); do not paste this task.** The owner asked to finish
+> everything inside the session, so the coordinator took the Codex queue over.
+
 **Branch:** `codex/qr` · **Open a PR from branch `codex/qr` into `main`.** Estimated size: 1.5–2 h.
 
 ## Context

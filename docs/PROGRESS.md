@@ -3,9 +3,10 @@
 Brief: `docs/prompts/claude-code-reboot.md`. Coordination: `docs/COORDINATION.md` (from phase 4).
 
 ## Current phase
-**5 — Ship.** Nine places are live at `/maktabti/app/` (alley, kiosk, books, room, café, workshop, roof, post, family). Final report: `docs/REPORT.md`. Waiting on the owner for the root switch and on Codex for the garden.
+**5 — Ship, done.** All ten places are live at `/maktabti/app/`. Final report: `docs/REPORT.md`. What remains needs the owner: the root switch (Z-21), engine fixes (Z-15), old root SW (Z-14), held content (Z-13, Z-19), a real-phone check (Z-20).
 
 ## Done
+- 2026-12-09: all ten places are live. Garden shipped (0c1a126), QR join in the café (10f2e2d), toast fix. Tour of every place on the shipped tree: no console errors. `docs/REPORT.md` updated.
 - 2026-12-09: the owner asked to finish the whole project in this session, so the coordinator took the Codex queue over. Folk proverbs shipped (7b3a3ab): 150 items in `tools/data/folk_sayings.json`, validated by `tools/check_folk_sayings.py` (also in the PR check), shown on the calendar and in the kiosk with their meaning. Garden and QR are being built by Claude subagents.
 - 2026-12-09: «بيت جدّو» shipped (98919b5): «شريط العيلة», a cassette deck to record elders' stories with 24 original questions; tapes stay in IndexedDB `zm-family` (wiped by «امسح كل حاجة», 0fab3d0). 56 tests pass on the shipped tree. Only the garden (Codex) is still closed.
 - 2026-12-09: «البوستة» shipped (e2ac5e0): slow letters with a stamp you design; the whole letter travels only in the link's #fragment, validated field by field on arrival; arrives now, tomorrow 8 am or in a week. 48 tests pass on the shipped tree.
@@ -21,11 +22,10 @@ Brief: `docs/prompts/claude-code-reboot.md`. Coordination: `docs/COORDINATION.md
 - Phase 1 audit → `docs/AUDIT.md` (15 ranked problems, evidence, labels, confidence, lens).
 
 ## Doing
-- Waiting for the owner: try the app; paste `docs/codex/01-garden.md` into Codex; answer «نخلي الرابط الأساسي يفتح زمان؟».
+- Waiting for the owner's answers, one question at a time, starting with Z-21.
 
 ## Next
-- Review and merge Codex PRs (garden, folk sayings, QR), then wire Z-10 and Z-11.
-- Alley ambient sound (rest of Z-12); real-phone check (Z-20).
+- After the owner's answers: Z-21, Z-14, Z-15, Z-13/Z-19 as approved. Then the real-phone check (Z-20).
 
 ## Blockers / decisions waiting on the owner
 - Engine fixes that need approval (audit #5, #7, #14): Gutenberg mirror, no work files in git, Egypt life+50 check.
