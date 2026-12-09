@@ -44,7 +44,7 @@ export function render(api) {
     const books = list.filter(b => b !== face).map(b => spineHTML(b, { h: 178, done: status(b.id) === 'done', reading: status(b.id) === 'reading' })).join('');
     const faceHTML = face ? `<button class="books-face${status(face.id) === 'reading' ? ' is-reading' : ''}" type="button" data-book="${esc(face.id)}" aria-label="${esc(face.t)}"><span class="books-cv">${coverSVG(face, { w: 112 })}</span></button>` : '';
     return `<section class="books-shelf" data-shelf="${S.key}" aria-label="${esc(S.tag)}">
-      <div class="books-shelf-head"><b class="books-tag">${esc(S.tag)}</b><small class="hand">${esc(S.hint)}</small></div>
+      <div class="books-shelf-head"><b class="books-tag">${esc(S.tag)}</b><small class="hand">${esc(S.hint)}</small>${list.length > 3 ? `<span class="books-n hand">${ar(list.length)} ${list.length <= 10 ? 'كتب' : 'كتاب'}</span>` : ''}</div>
       <div class="books-row">${faceHTML}${books}${lying(list, face)}</div>
       <div class="books-plank" aria-hidden="true"></div>
     </section>`;

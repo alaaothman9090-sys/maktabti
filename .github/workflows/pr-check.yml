@@ -38,5 +38,7 @@ jobs:
         run: python3 tools/build_precache.py --check
       - name: Folk proverbs are valid
         run: python3 tools/check_folk_sayings.py
+      - name: Retold classics are valid
+        run: python3 tools/check_shelf.py
       - run: npx playwright install --with-deps chromium
       - run: npx playwright test --trace off
