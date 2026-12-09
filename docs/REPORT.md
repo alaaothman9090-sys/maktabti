@@ -1,7 +1,8 @@
 # REPORT — «زمان», all ten places live (2026-12-09)
 
 ## What is live
-`https://alaaothman9090-sys.github.io/maktabti/app/` (the old site at `/maktabti/` is untouched).
+`https://alaaothman9090-sys.github.io/maktabti/` now opens «زمان» (it redirects to `/maktabti/app/`, c84bcf3). The old site
+stays at `/maktabti/classic.html`, and its old service worker retires itself so returning visitors see the new site.
 
 | place | what it does | shipped |
 |---|---|---|
@@ -44,7 +45,5 @@
 - The workshop does not count toward «وقت رجعلك»: shaping clay on a screen is still screen time.
 
 ## Decisions waiting on the owner (one at a time)
-1. Make `/maktabti/` open «زمان» (Z-21).
-2. Engine fixes from the audit (Z-15).
-3. Old root `sw.js` ignores `/app/` (Z-14).
-4. Releasing held content: n1/n8 wording, nasser and hitler bios, and a verified Quran/hadith dataset for الزاوية (Z-13, Z-19).
+1. Engine fixes from the audit (Z-15).
+2. Releasing held content: n1/n8 wording, nasser and hitler bios, and a verified Quran/hadith dataset for الزاوية (Z-13, Z-19).
