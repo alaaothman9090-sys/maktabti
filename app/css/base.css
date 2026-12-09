@@ -47,7 +47,7 @@ button,input,textarea,select{font:inherit;color:inherit}
 
 /* bottom sheet and toast */
 .sheet-wrap{position:fixed;inset:0;z-index:60;background:rgba(20,12,6,.45);display:flex;align-items:flex-end;justify-content:center}
-.sheet{width:min(560px,100%);max-height:86vh;overflow:auto;padding:22px var(--pad) calc(22px + var(--safe-b));border-radius:var(--r-3) var(--r-3) 0 0;animation:sheet-in var(--t-2) var(--ease-paper)}
+.sheet{position:relative;width:min(560px,100%);max-height:86vh;overflow:auto;padding:22px var(--pad) calc(22px + var(--safe-b));border-radius:var(--r-3) var(--r-3) 0 0;animation:sheet-in var(--t-2) var(--ease-paper)}
 .sheet-x{position:absolute;inset-inline-end:10px;top:8px;width:44px;height:44px;border:0;background:none;font-size:28px;cursor:pointer;color:var(--ink-2)}
 @keyframes sheet-in{from{transform:translateY(40px);opacity:0}}
 .toast{position:fixed;inset-inline:16px;bottom:calc(20px + var(--safe-b));z-index:70;margin:auto;max-width:420px;text-align:center;padding:10px 16px;font-family:var(--f-hand);font-size:19px;animation:sheet-in var(--t-2) var(--ease-paper)}

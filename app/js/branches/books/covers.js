@@ -30,7 +30,7 @@ const PALS = {
   deco: ['teal', 'night', 'brick', 'olive', 'dusk', 'tealD', 'maroon', 'mustard'],
   geo: ['brick', 'teal', 'olive', 'night', 'maroon', 'tealD', 'dusk', 'mustard'],
   poster: ['mustard', 'rose', 'teal', 'brick', 'sky', 'paper', 'dusk'],
-  cloth: ['maroon', 'tealD', 'olive', 'night', 'brick', 'dusk', 'teal'],
+  cloth: ['maroon', 'tealD', 'olive', 'night', 'dusk'],
   panel: ['paper', 'mustard', 'teal', 'brick', 'rose', 'olive', 'night', 'sky'],
   pulp: ['mustard', 'rose', 'sky', 'teal', 'brick', 'paper'],
   cameo: ['teal', 'brick', 'olive', 'rose', 'dusk', 'night', 'maroon', 'tealD', 'paper'],
@@ -78,7 +78,8 @@ export function spec(book) {
     call: r() < 0.4,
     bands: 2 + Math.floor(r() * 3),
   };
-  s.sw = Math.round(Math.min(64, (kind === 'bio' ? 30 : 36) + (book.chapters || 1) * (kind === 'bio' ? 0 : 2.2) + r() * 10));
+  // thicker books for more chapters; never thinner than a 44px touch target
+  s.sw = Math.round(Math.min(64, (kind === 'bio' ? 44 : kind === 'engine' ? 46 : 42) + (kind === 'bio' ? 0 : (book.chapters || 1) * 1.4) + r() * 6));
   cache.set(book.id, s);
   return s;
 }
@@ -288,6 +289,10 @@ function motifColors(p) {
     : { sky1: 'sky', sky2: 'paper-2', sun: 'mustard', far: 'teal-d', near: 'ink', lt: 'paper', water: 'teal', acc: 'brick' };
 }
 
+// a cameo portrait in profile, drawn in a 100×150 box (neck, head, nose to the right)
+const PROFILE = 'M30 122V100C22 92 17 80 19 66C17 40 33 18 56 18C74 18 85 30 85 44L87 52L93 62L87 65L88 70L85 72L87 76L83 80C83 86 79 90 71 90L67 96V122Z';
+const SHOULDERS = 'M-6 156C-2 128 20 116 40 114H68C88 116 104 128 108 156Z';
+
 // ---------- the layout families ----------
 const FAMILIES = {
   deco(s, u, b) {
@@ -356,7 +361,7 @@ const FAMILIES = {
     const { g, d, lt } = s.p;
     const gold = `url(#${u}gd)`;
     const defs = `<pattern id="${u}w" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M0 2H4" ${S('ink', 1, 0.12)}/><path d="M2 0V4" ${S('paper', 0.8, 0.07)}/></pattern>`
-      + `<linearGradient id="${u}gd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--mustard-d)"/><stop offset=".45" style="stop-color:var(--lamp)"/><stop offset=".6" style="stop-color:var(--mustard)"/><stop offset="1" style="stop-color:var(--mustard-d)"/></linearGradient>`;
+      + `<linearGradient id="${u}gd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--mustard)"/><stop offset=".42" style="stop-color:var(--lamp)"/><stop offset=".62" style="stop-color:var(--mustard)"/><stop offset="1" style="stop-color:var(--lamp)"/></linearGradient>`;
     let o = `<defs>${defs}</defs><rect width="${W}" height="${H}" ${F(g)}/><rect width="${W}" height="${H}" fill="url(#${u}w)"/>`;
     for (let i = 0; i < 4; i++) o += `<ellipse cx="${n1(s.r() * W)}" cy="${n1(s.r() * H)}" rx="${n1(50 + s.r() * 80)}" ry="${n1(40 + s.r() * 70)}" ${F(i % 2 ? 'paper' : 'ink', 0.06)}/>`;
     o += `<rect x="24" y="24" width="252" height="402" ${S('ink', 2.4, 0.3)}/><rect x="25.5" y="25.5" width="252" height="402" ${S('paper', 1.2, 0.16)}/>`;
@@ -368,12 +373,13 @@ const FAMILIES = {
       o += txt(t.ls, { cy: sub ? 142 : 152, fs: t.fs, lh: 1.15, fill: s.p.tt });
       if (sub) { const st = fit(sub, { fam: FAM.ui, max: 12, min: 9.5, w: 140, lines: 2, weight: 600 }); o += txt(st.ls, { cy: 196, fs: st.fs, fam: FAM.ui, fill: 'ink-2', weight: 600 }); }
     } else {
+      o += `<rect x="48" y="90" width="204" height="${sub ? 136 : 124}" rx="4" ${F('ink', 0.42)}/><rect x="49.5" y="91.5" width="204" height="${sub ? 136 : 124}" rx="4" ${S('paper', 1, 0.14)}/><rect x="54" y="96" width="192" height="${sub ? 124 : 112}" rx="2" style="fill:none;stroke:${gold};stroke-width:1.2"/>`;
       o += `<path d="M70 78H230M70 83H230" ${`style="fill:none;stroke:${gold};stroke-width:1.4"`}/>`;
-      const t = fit(main, { fam: FAM.hand, max: 44, min: 20, w: 190, lines: 3, weight: 700 });
-      o += txt(t.ls, { cy: sub ? 140 : 152, fs: t.fs, lh: 1.25, fam: FAM.hand, fill: 'ink', weight: 700, o: 0.35, more: 'transform="translate(1 1.5)"' });
+      const t = fit(main, { fam: FAM.hand, max: 42, min: 20, w: 176, lines: 3, weight: 700 });
+      o += txt(t.ls, { cy: sub ? 140 : 152, fs: t.fs, lh: 1.25, fam: FAM.hand, fill: 'ink', weight: 700, o: 0.6, more: 'transform="translate(1.2 1.8)"' });
       o += txt(t.ls, { cy: sub ? 140 : 152, fs: t.fs, lh: 1.25, fam: FAM.hand, fill: 'mustard', weight: 700 }).replace(/fill:var\(--mustard\)/g, `fill:${gold}`);
-      if (sub) { const st = fit(sub, { fam: FAM.ui, max: 13, min: 10, w: 180, lines: 2, weight: 600 }); o += txt(st.ls, { cy: 204, fs: st.fs, fam: FAM.ui, fill: 'mustard', weight: 600, o: 0.9 }); }
-      o += `<path d="M70 226H230M70 231H230" ${`style="fill:none;stroke:${gold};stroke-width:1.4"`}/>`;
+      if (sub) { const st = fit(sub, { fam: FAM.ui, max: 13, min: 10, w: 176, lines: 2, weight: 600 }); o += txt(st.ls, { cy: 200, fs: st.fs, fam: FAM.ui, fill: 'lamp', weight: 600 }); }
+      o += `<path d="M70 ${sub ? 238 : 226}H230M70 ${sub ? 243 : 231}H230" ${`style="fill:none;stroke:${gold};stroke-width:1.4"`}/>`;
     }
     o += fleuron(150, 272, 'mustard', 1).replace(/var\(--mustard\)/g, gold);
     const au = fit(b.author || b.kind || '', { fam: FAM.ui, max: 15, min: 10, w: 200, lines: 1, weight: 600 });
@@ -428,9 +434,9 @@ const FAMILIES = {
     const cx = 150, cy = 172, rx = 74, ry = 92;
     o += `<defs><clipPath id="${u}o"><ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}"/></clipPath><radialGradient id="${u}og" cx=".45" cy=".35" r=".7"><stop offset="0" style="stop-color:var(--paper)"/><stop offset="1" style="stop-color:var(--paper-3)"/></radialGradient></defs>`;
     o += `<ellipse cx="${cx}" cy="${cy}" rx="${rx + 9}" ry="${ry + 9}" ${F(d)}/><ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="url(#${u}og)"/>`;
-    const hx = cx + (s.r() - 0.5) * 6, sil = s.p.tt === 'night' || g === 'paper-2' ? 'ink-2' : d === 'ink' ? 'ink-2' : d;
-    o += `<g clip-path="url(#${u}o)" ${F(sil)}><ellipse cx="${n1(hx)}" cy="${cy - 18}" rx="28" ry="35"/><rect x="${n1(hx - 12)}" y="${cy + 8}" width="24" height="26"/><path d="M${cx - 80} ${cy + ry}C${cx - 74} ${cy + 46} ${cx - 44} ${cy + 30} ${n1(hx)} ${cy + 28}C${cx + 44} ${cy + 30} ${cx + 74} ${cy + 46} ${cx + 80} ${cy + ry}Z"/></g>`;
-    o += `<path d="M${n1(hx - 13)} ${cy + 30}L${n1(hx)} ${cy + 58}L${n1(hx + 13)} ${cy + 30}" ${S('paper', 2.2, 0.6)}/>`;
+    const sil = s.p.tt === 'night' || g === 'paper-2' || d === 'ink' ? 'ink-2' : d;
+    const tf = s.r() < 0.5 ? `translate(${cx + 69} ${cy - 80}) scale(-1.25 1.25)` : `translate(${cx - 69} ${cy - 80}) scale(1.25)`;
+    o += `<g clip-path="url(#${u}o)"><g transform="${tf}"><path d="${PROFILE}" ${F(sil)}/><path d="${SHOULDERS}" ${F(sil)}/><path d="M38 115Q53 126 70 115" ${S('paper', 1.6, 0.45)}/><path d="M33 60Q40 50 52 48" ${S('paper', 1.2, 0.18)}/></g></g>`;
     o += `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" ${S(acc, 3)}/><ellipse cx="${cx}" cy="${cy}" rx="${rx + 9}" ry="${ry + 9}" ${S(acc, 1)}/>`;
     for (const side of [-1, 1]) {
       let path = '';
@@ -464,7 +470,7 @@ function shape(s) {
   return d + 'Z';
 }
 function age(s, u) {
-  let o = `<rect width="${W}" height="${H}" ${F('paper', n1(s.fade * 100) / 100)}/>`;
+  let o = `<rect width="${W}" height="${H}" ${F('paper', n1(s.fade * (s.fam === 'cloth' ? 45 : 100)) / 100)}/>`;
   o += `<rect x="${W - 30}" width="30" height="${H}" ${F('paper', 0.07)}/><rect x="${W - 17}" width="2.2" height="${H}" ${F('ink', 0.22)}/><rect x="${W - 14.6}" width="1.3" height="${H}" ${F('paper', 0.25)}/>`;
   for (const [x, y, rr] of s.fox) o += `<circle cx="${n1(x)}" cy="${n1(y)}" r="${n1(rr)}" fill="url(#${u}f)"/>`;
   if (s.ring) { const [x, y, rr] = s.ringAt; o += `<circle cx="${n1(x)}" cy="${n1(y)}" r="${n1(rr)}" ${S('ink-2', 3, 0.16)}/><path d="M${n1(x - rr)} ${n1(y)}A${n1(rr)} ${n1(rr)} 0 0 1 ${n1(x + rr * 0.7)} ${n1(y - rr * 0.7)}" ${S('ink-2', 1.6, 0.2)}/>`; }
@@ -497,24 +503,29 @@ export function coverSVG(book, { w = 300, cls = '' } = {}) {
 }
 
 /** A spine for the shelf: CSS paints it from the same spec, so the spine matches the cover. */
-export function spineHTML(book, { h = 172, done = false } = {}) {
+const TOP = { deco: 28, geo: 30, poster: 32, cloth: 22, panel: 42, pulp: 40, cameo: 36 };
+export function spineHTML(book, { h = 172, done = false, reading = false } = {}) {
   const s = spec(book), p = s.p;
   const height = Math.round(h * s.sh), width = s.sw;
   const [main] = splitTitle(book.t);
-  const avail = height - 62;
+  const t0 = (TOP[s.fam] || 30) + (s.label ? 6 : 0) + (book.src === 'engine' ? 8 : 0), t1 = s.call ? 50 : 32;
+  const avail = height - t0 - t1 - 8;
   const fam = s.fam === 'geo' || s.fam === 'cloth' ? FAM.hand : FAM.poster, weight = fam === FAM.hand ? 700 : 400;
-  let ls = [main], fs = Math.min(17, avail / Math.max(1, measure(main, 1, fam, weight)), width * 0.46);
+  const room = width - (s.label ? 14 : 8);
+  let ls = [main], fs = Math.min(17, avail / Math.max(1, measure(main, 1, fam, weight)), room * 0.62);
   if (fs < 12.5 && width >= 40 && main.includes(' ')) {
     const t = fit(main, { fam, weight, max: 16, min: 9, w: avail, lines: 2 });
-    if (t.fs > fs) { ls = t.ls; fs = Math.min(t.fs, (width - 12) / 2.5); }
+    const f2 = Math.min(t.fs, room / 2.5);
+    if (f2 > fs) { ls = t.ls; fs = f2; }
   }
   fs = Math.max(9, fs);
-  const style = `--g:${V(p.g)};--d:${V(p.d)};--fg:${V(p.fg)};--lt:${V(p.lt)};--acc:${V(p.acc)};--tt:${V(p.tt)};--sw:${width}px;--sh:${height}px;--fs:${n1(fs)}px`;
-  return `<button class="books-spine books-sp-${s.fam}${s.label ? ' books-sp-label' : ''}" type="button" data-book="${esc(book.id)}" style="${style}" aria-label="${esc(book.t)}">`
+  const style = `--g:${V(p.g)};--d:${V(p.d)};--fg:${V(p.fg)};--lt:${V(p.lt)};--acc:${V(p.acc)};--tt:${V(p.tt)};--sw:${width}px;--sh:${height}px;--fs:${n1(fs)}px;--t0:${t0}px;--t1:${t1}px`;
+  return `<button class="books-spine books-sp-${s.fam}${s.label ? ' books-sp-label' : ''}${reading ? ' is-reading' : ''}" type="button" data-book="${esc(book.id)}" style="${style}" aria-label="${esc(book.t)}">`
+    + (reading ? '<span class="books-sp-rib" aria-hidden="true"></span>' : '')
     + `<span class="books-sp-title" style="font-family:${CSSF[fam]};font-weight:${weight}">${ls.map(l => `<span>${esc(l)}</span>`).join('')}</span>`
     + `<span class="books-sp-num">${ar(s.num)}</span>`
     + (s.call ? `<span class="books-sp-call">${ar(s.stampNo)}</span>` : '')
-    + (done ? '<span class="books-sp-done">خلّصته</span>' : '')
+    + (done ? '<span class="books-sp-done" title="خلّصته"></span>' : '')
     + (book.src === 'engine' ? '<span class="books-sp-auto">آلي</span>' : '')
     + '</button>';
 }

@@ -74,6 +74,11 @@ const SCENES = {
   family: `${sky}<rect width="160" height="120" ${F('rm-sep-2')}/>
     <path d="M52 120 V46 q28 -28 56 0 V120z" ${F('rm-sep-0')}/><path d="M58 120 V50 q22 -22 44 0 V120z" ${F('rm-sep-1')}/>
     <path d="M80 30 v90" ${S('rm-sep-0', 1.5)}/><circle cx="74" cy="84" r="2" ${F('rm-sep-4')}/><circle cx="86" cy="84" r="2" ${F('rm-sep-4')}/>`,
+  tv: `${sky}<rect width="160" height="88" ${F('rm-sep-2')}/><rect y="88" width="160" height="32" ${F('rm-sep-1')}/>
+    <rect x="44" y="22" width="72" height="62" rx="5" ${F('rm-sep-0')}/><rect x="50" y="28" width="46" height="40" rx="8" ${F('rm-sep-4')}/>
+    <path d="M56 36 h34 M56 44 h34 M56 52 h34 M56 60 h34" ${S('rm-sep-1', 2.5, 0.6)}/><circle cx="73" cy="48" r="9" ${S('rm-sep-0', 1.4)}/>
+    <circle cx="106" cy="36" r="4" ${F('rm-sep-3')}/><circle cx="106" cy="52" r="4" ${F('rm-sep-3')}/>
+    <path d="M50 84 l-4 20 M110 84 l4 20 M80 22 L60 4 M80 22 L104 6" ${S('rm-sep-0', 2)}/>`,
   any: `${sky}<rect width="160" height="120" ${F('rm-sep-2')}/>
     <path d="M80 0 V40" ${S('rm-sep-0', 1)}/><path d="M60 58 L68 40 h24 l8 18z" ${F('rm-sep-0')}/>
     <circle cx="80" cy="62" r="6" ${F('rm-sep-4')}/><ellipse cx="80" cy="110" rx="60" ry="8" ${F('rm-sep-1', 0.6)}/>`,

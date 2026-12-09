@@ -1,8 +1,14 @@
 // The room, drawn as layered inline SVG on a 390×844 artboard (1 unit = --u in css/room.css). Wall things
 // (window, calendar, shelf) sit on the back layer, furniture (radio, commode, TV) in the middle, the hanging
 // lamp in front; the layers drift a little with the finger or the phone's tilt.
-import { esc } from '../../core/util.js';
+import { esc, ar, calendarDates } from '../../core/util.js';
 import { F, S, feluccaPrint } from './art.js';
+
+/** The room's calendar shows today's sheet, or tomorrow's (faded) once today's is torn. */
+export function sheetDates(now = new Date()) {
+  const next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 12);
+  return { ...calendarDates(now), next: ar(next.getDate()) };
+}
 
 const pos = (x, y, w, h) => `style="--x:${x};--y:${y};--w:${w};--h:${h}"`;
 
@@ -107,7 +113,7 @@ function windowArt() {
 }
 
 // ---------- objects ----------
-function calendarArt(d, torn) {
+export function calendarArt(d, torn) {
   const fri = !torn && /الجمعة/.test(d.weekday);
   const pad = torn
     ? `<rect x="19" y="124" width="78" height="90" ${F('rm-sheet', 0.75)}/>
@@ -211,9 +217,10 @@ function commodeArt() {
 function tvArt() {
   return `<svg viewBox="0 0 190 418" aria-hidden="true">
     <ellipse cx="95" cy="410" rx="98" ry="7" ${F('rm-shadow', 0.35)}/>
-    <path d="M95 98 L36 6 M95 98 L160 14" ${S('rm-metal', 2)}/>
-    <path d="M95 98 L36 6 M95 98 L160 14" ${S('paper', 0.6, 0.6)}/>
-    <circle cx="36" cy="6" r="2.6" ${F('rm-metal')}/><circle cx="160" cy="14" r="2.6" ${F('rm-metal')}/>
+    <path d="M95 98 L36 6 M95 98 L160 14" ${S('rm-iron', 2.8)}/>
+    <path d="M95 98 L36 6 M95 98 L160 14" ${S('rm-metal', 1, 0.9)}/>
+    <path d="M77 70 L66 53 M113 72 L124 56" ${S('rm-iron', 4.2)}/>
+    <circle cx="36" cy="6" r="3.2" ${F('rm-iron')}/><circle cx="160" cy="14" r="3.2" ${F('rm-iron')}/>
     <path d="M60 104 q3 -8 6 0 q3 -8 6 0 q3 -8 6 0 q3 -8 6 0 q3 -8 6 0 q3 -8 6 0 q3 -8 6 0 q3 -8 6 0 q3 -8 6 0 q3 -8 6 0z" ${F('rm-lace')}/>
     <path d="M80 104 q15 -16 30 0z" ${F('rm-bake')}/>
     <path d="M24 330 L12 408 h7 L36 330z M166 330 L178 408 h-7 L154 330z" ${F('rm-wood-dk')}/>
@@ -256,7 +263,7 @@ export function roomHTML({ tod, lamp, dates, torn, greet }) {
   return `<section class="room" data-room-root data-tod="${tod}" data-lamp="${lamp ? 'on' : 'off'}" aria-label="أوضتي">
   ${defs()}
   <div class="room-scene">
-    <div class="room-pl room-back" style="--d:.35">
+    <div class="room-pl room-wall" style="--d:.35">
       <div class="room-ceiling"></div>
       <svg class="room-wallpaper" aria-hidden="true"><rect width="100%" height="100%" fill="url(#room-p-roll)"/></svg>
       <svg class="room-frieze" aria-hidden="true"><rect width="100%" height="100%" fill="url(#room-p-frieze)"/></svg>
@@ -269,15 +276,15 @@ export function roomHTML({ tod, lamp, dates, torn, greet }) {
       <a class="room-obj" data-obj="calendar" href="#/room/calendar" ${pos(14, 88, 116, 226)} aria-label="النتيجة: ${torn ? 'ورقة النهارده اتقطعت' : 'اقطع ورقة النهارده'}">${calendarArt(dates, torn)}</a>
       <a class="room-obj" data-obj="album" href="#/room/album" ${pos(14, 318, 170, 108)} aria-label="ألبوم الصور">${shelfArt()}</a>
     </div>
-    <div class="room-shaft" aria-hidden="true"></div>
-    <div class="room-pl room-board" style="--d:.65">
+    <div class="room-shaft" aria-hidden="true">${Array.from({ length: 8 }, (_, i) => `<i class="room-mote" style="--i:${i}"></i>`).join('')}</div>
+    <div class="room-pl room-board" style="--d:.65;--dy:.5">
       <a class="room-obj" data-obj="drawer" href="#/room/drawer" ${pos(6, 500, 178, 206)} aria-label="الدُّرج: الإعدادات">${commodeArt()}</a>
       <button class="room-obj" type="button" data-obj="radio" ${pos(32, 422, 124, 92)} aria-label="الراديو">${radioArt()}</button>
       <a class="room-obj" data-obj="tv" href="#/room/tv" ${pos(194, 296, 190, 418)} aria-label="التليفزيون: إرسال النهارده">${tvArt()}</a>
     </div>
     <div class="room-shade" aria-hidden="true"></div>
     <div class="room-glow" aria-hidden="true"></div>
-    <div class="room-pl room-board room-front" style="--d:1">
+    <div class="room-pl room-board room-fore" style="--d:1;--dy:1">
       <i class="room-cord" aria-hidden="true"></i>
       <button class="room-obj room-lamp" type="button" data-obj="lamp" ${pos(126, 104, 72, 80)} aria-pressed="${lamp}" aria-label="النجفة">${lampArt()}</button>
     </div>
