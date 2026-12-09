@@ -1,0 +1,94 @@
+/* السطوح: overlay over the 3D roof (or the 2D panorama). Touches fall through everywhere except on controls.
+   The place's accent is the sky (--place-roof); brass for the compass is mustard. */
+.roof-ui{position:absolute;inset:0;z-index:2;pointer-events:none;display:flex;flex-direction:column}
+.roof-ui :is(a,button,.paper){pointer-events:auto}
+.roof-ui [hidden]{display:none !important}
+
+.roof-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:calc(12px + var(--safe-t)) var(--pad) 0}
+.roof-title h1{font-size:var(--fs-1);color:var(--paper);text-shadow:0 2px 0 color-mix(in srgb,var(--place-roof) 55%,var(--night)),0 4px 0 rgba(0,0,0,.25),0 0 28px rgba(200,225,240,.35)}
+.roof-when{margin:2px 0 0;color:var(--paper);font-size:16px;opacity:.92;text-shadow:0 1px 3px rgba(0,0,0,.55)}
+.roof-back{flex:none;margin-top:6px}
+
+/* the moon card: a small printed almanac slip */
+.roof-card{margin:auto var(--pad) 8px;padding:12px 14px 4px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 12px;align-items:center;border-top:7px solid var(--place-roof);animation:roof-up var(--t-3) var(--ease-paper)}
+.roof-moon{width:64px;height:64px;border-radius:50%;background:radial-gradient(circle,var(--night-2) 0 62%,transparent 63%);box-shadow:0 0 0 3px var(--paper),0 0 0 4.5px var(--ink-3)}
+.roof-moon svg{display:block}
+.roof-kicker{margin:0;font-size:var(--fs-small);color:var(--ink-3);letter-spacing:.3px}
+.roof-phase{font-size:30px;color:color-mix(in srgb,var(--place-roof) 45%,var(--night));margin:0 0 2px}
+.roof-where{margin:0;font-size:17px;line-height:1.45;color:var(--ink)}
+.roof-line{margin:4px 0 0;font-size:15px;line-height:1.5;color:var(--ink-2)}
+.roof-loc{grid-column:1/-1;margin:4px 0 0;padding-top:0;border-top:1px dashed var(--paper-edge);font-size:14px;color:var(--ink-2);display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.roof-geo{min-height:44px;padding:0 6px;border:0;background:none;color:var(--brick);font-weight:700;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.roof-geo:disabled{opacity:.5}
+
+.roof-bar{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;padding:4px var(--pad) calc(16px + var(--safe-b))}
+.roof-bar .btn{min-height:50px;font-size:18px;text-decoration:none;flex:1 1 0;max-width:220px}
+.roof-go-kite{background:var(--place-roof);color:var(--night)}
+
+.roof-loc .roof-geo{margin-inline-start:auto}
+
+/* «اطلع بص» */
+.roof-look{margin:auto var(--pad) calc(14px + var(--safe-b));padding:12px 16px 10px;max-height:66vh;overflow-y:auto;text-align:center;animation:roof-up var(--t-2) var(--ease-paper)}
+.roof-look h2{font-size:27px;color:color-mix(in srgb,var(--place-roof) 40%,var(--night));margin:2px 0 6px}
+.roof-look .stamp{color:color-mix(in srgb,var(--place-roof) 50%,var(--night));font-size:17px}
+.roof-look p{margin:.1em 0 .4em;font-size:17px;line-height:1.5}
+.roof-look .roof-look-main{font-family:var(--f-read);font-size:19px;line-height:1.55;color:var(--ink)}
+.roof-look .roof-look-line{font-size:15px;margin-top:-.2em}
+.roof-more{margin-top:2px;font-size:15px;color:var(--ink-2)}
+.roof-more summary{min-height:44px;display:inline-flex;align-items:center;cursor:pointer;color:var(--brick);font-weight:600}
+.roof-more p{font-size:16px !important}
+.roof-look-note{font-size:14px !important;margin-top:6px !important}
+.roof-acts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+.roof-acts .btn{min-height:48px;font-size:17px;text-decoration:none}
+.roof-acts .btn.primary{min-width:150px}
+
+.roof-gauges{display:flex;justify-content:center;align-items:center;gap:18px;flex-wrap:wrap;margin:6px 0 2px}
+.roof-alt{display:flex;align-items:center;gap:10px;margin:0;text-align:start}
+.roof-alt figcaption{display:flex;flex-direction:column;font-size:14px;line-height:1.4;color:var(--ink-2);max-width:190px}
+.roof-alt figcaption b{font-family:var(--f-hand);font-size:19px;color:var(--ink)}
+.roof-alt-ax{stroke:var(--ink-3);stroke-width:1.5;fill:none}
+.roof-alt-arc{stroke:var(--paper-edge);stroke-width:1.5;fill:none;stroke-dasharray:3 3}
+.roof-alt-ray{stroke:var(--brick);stroke-width:2;fill:none;stroke-linecap:round}
+.roof-alt-moon{fill:var(--paper);stroke:var(--ink-2);stroke-width:1.5}
+
+/* a brass compass: the dial turns with the phone, the needle points at the moon */
+.roof-compass{--dial:0deg;--needle:0deg;position:relative;width:104px;height:104px;flex:none;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--lamp) 70%,#fff),var(--mustard) 45%,var(--mustard-d) 100%);
+  box-shadow:inset 0 0 0 3px color-mix(in srgb,var(--mustard-d) 70%,var(--ink)),inset 0 -6px 10px rgba(56,40,27,.25),var(--shade)}
+.roof-dial{position:absolute;inset:9px;border-radius:50%;background:repeating-conic-gradient(from -1deg,var(--ink-2) 0 2deg,transparent 2deg 30deg),var(--paper);transform:rotate(var(--dial));transition:transform .2s linear}
+.roof-dial::after{content:"";position:absolute;inset:7px;border-radius:50%;background:var(--paper)}
+.roof-dial b{position:absolute;z-index:1;top:3px;left:50%;transform:translateX(-50%);font-family:var(--f-hand);font-size:15px;line-height:1;color:var(--brick)}
+.roof-needle{position:absolute;inset:0;transform:rotate(var(--needle));transition:transform .2s linear}
+.roof-needle span{position:absolute;left:calc(50% - 5px);top:16px;width:10px;height:36px;background:linear-gradient(var(--night-2),var(--night));clip-path:polygon(50% 0,100% 100%,0 100%)}
+.roof-needle span::before{content:"";position:absolute;inset:-2px 1px auto;height:9px;border-radius:50%;background:var(--paper)}
+.roof-pin{position:absolute;left:calc(50% - 6px);top:calc(50% - 6px);width:12px;height:12px;border-radius:50%;background:var(--mustard-d);box-shadow:0 0 0 2px var(--paper)}
+.roof-compass-t{font-size:19px !important;color:var(--brick)}
+@media (prefers-reduced-motion:reduce){.roof-dial,.roof-needle{transition:none}}
+
+/* the dark: above everything but the curtain, a tiny ember so you can find the phone again */
+.roof-dark{position:fixed;inset:0;z-index:45;background:#000;opacity:0;transition:opacity 1.6s ease;display:grid;place-items:end center;padding-bottom:calc(36px + var(--safe-b));cursor:pointer;outline:none;-webkit-tap-highlight-color:transparent}
+.roof-dark.on{opacity:1}
+.roof-ember{position:absolute;left:calc(50% - 3px);bottom:calc(20px + var(--safe-b));width:6px;height:6px;border-radius:50%;background:var(--lamp);opacity:.22;box-shadow:0 0 10px 2px rgba(255,190,90,.18);animation:roof-breathe 7s ease-in-out infinite}
+.roof-dark-t{margin:0 0 18px;color:var(--ink-3);opacity:.32;font-family:var(--f-hand);font-size:16px;transition:opacity 3s ease}
+.roof-dark.quiet .roof-dark-t{opacity:0}
+@keyframes roof-breathe{50%{opacity:.1;transform:scale(.8)}}
+@media (prefers-reduced-motion:reduce){.roof-dark{transition:none}.roof-ember{animation:none}}
+
+/* the kite */
+.roof-kite{margin-top:auto;display:flex;flex-direction:column;align-items:center;gap:8px;padding:0 var(--pad) calc(18px + var(--safe-b))}
+.roof-wind{margin:0;padding:3px 14px;border-radius:999px;color:var(--paper);background:rgba(42,35,64,.5);font-size:15px;backdrop-filter:blur(2px)}
+.roof-hint{margin:0;max-width:100%;padding:6px 16px;border-radius:999px;color:var(--paper);background:rgba(30,20,12,.55);font-size:19px;text-align:center;transition:opacity var(--t-3)}
+.roof-hint.gone,.roof-hint:empty{opacity:0}
+.roof-note{width:min(360px,100%);padding:16px 18px 14px;text-align:center;animation:roof-up var(--t-3) var(--ease-paper)}
+.roof-note h2{font-size:30px;color:color-mix(in srgb,var(--place-roof) 40%,var(--night));margin:4px 0 2px}
+.roof-note p{margin:.1em 0 .5em;font-size:19px;line-height:1.5}
+.roof-ui[data-mode="kite"] .roof-top .roof-when{display:none}
+
+/* no WebGL: a printed panorama */
+.roof-flat{position:absolute;inset:0;overflow:hidden;touch-action:none}
+.roof-flat-svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;transition:transform var(--t-3) var(--ease)}
+.roof-flat[data-mode="look"] .roof-flat-svg{transform:translateY(-22%)}
+
+@keyframes roof-up{from{opacity:0;transform:translateY(24px)}}
+@media (prefers-reduced-motion:reduce){.roof-card,.roof-look,.roof-note{animation:none}}
+@media (min-width:700px){.roof-card,.roof-look{max-width:520px;margin-inline:auto}}

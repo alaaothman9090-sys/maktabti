@@ -34,7 +34,8 @@ export function build3D(ctx) {
   const { scene, camera, renderer } = st;
   const hi = st.quality === 'high';
   // the alley's chosen time of day wins (and ?time= for checking); otherwise the real clock
-  const tod = new URLSearchParams(location.search).get('time') || store.get('alley:time') || ctx.util.timeOfDay();
+  const saved = store.get('alley:time');   // { n: 'day'|'maghrib'|'night', d: dayKey } or null
+  const tod = new URLSearchParams(location.search).get('time') || (saved?.d === ctx.util.dayKey() ? saved.n : null) || ctx.util.timeOfDay();
   const night = tod === 'night';
   const rnd = ctx.util.seeded('workshop-v1');
   const reduced = ctx.reduced;
