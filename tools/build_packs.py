@@ -81,6 +81,20 @@ def main():
         novels.append({'id': n['id'], 't': n['t'], 'kind': n.get('kind', ''), 'blurb': n.get('blurb', ''), 'chapters': len(chapters)})
         novel_files[n['id']] = {'id': n['id'], 't': n['t'], 'kind': n.get('kind', ''), 'chapters': chapters}
 
+    # «مكتبة زمان»: public-domain classics retold in Egyptian Arabic by the project (tools/data/shelf/*.json).
+    # Same checks as everything else: known block types only, nothing that quotes or retells Quran/hadith.
+    SHELF_KINDS = ('مغامرات', 'روايات عالمية', 'حواديت', 'من تراثنا', 'خيال علمي', 'ألغاز')
+    for f in sorted((Path(__file__).resolve().parent / 'data' / 'shelf').glob('*.json')):
+        n = json.loads(f.read_text(encoding='utf-8'))
+        if n.get('v') != 1 or n.get('kind') not in SHELF_KINDS or not n.get('ch'):
+            print(f'skip {f.name}: bad header', file=sys.stderr); continue
+        chapters = [{'t': ch['t'], 'b': clean_blocks(ch['b'])} for ch in n['ch']]
+        if any(c['b'] is None for c in chapters) or RELIGIOUS.search(n['t'] + ' ' + n.get('blurb', '') + ' ' + ' '.join(text_of(ch['b']) for ch in n['ch'])):
+            hold('novel', n['id'], n['t'], 'فيها آية أو حديث أو إشارة دينية.'); continue
+        novels.append({'id': n['id'], 't': n['t'], 'kind': n['kind'], 'shelf': n['kind'], 'by': n.get('by', ''), 'orig': n.get('orig', ''),
+                       'year': n.get('year'), 'blurb': n.get('blurb', ''), 'chapters': len(chapters)})
+        novel_files[n['id']] = {'id': n['id'], 't': n['t'], 'kind': n['kind'], 'chapters': chapters}
+
     bios = []
     for b in d['bios']:
         if b['id'] in HOLD_IDS:

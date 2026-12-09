@@ -160,7 +160,8 @@
 .books-sheet-sub{margin:4px 0 0;font-weight:600;color:var(--ink-2);line-height:1.4}
 .books-sheet-kind{margin:6px 0 0;font-size:var(--fs-small);color:var(--ink-3)}
 .books-auto,.books-autonote{display:flex;align-items:center;gap:10px;margin:12px 0 0;padding:8px 12px;text-align:start;border:1.5px dashed var(--brick);border-radius:var(--r-1);font-family:var(--f-ui);font-size:14px;line-height:1.5;color:var(--ink-2)}
-.books-auto .stamp,.books-autonote .stamp{flex:0 0 auto;font-size:15px}
+.books-auto .stamp,.books-autonote .stamp,.books-retold .stamp{flex:0 0 auto;font-size:15px}
+.books-retold{display:flex;align-items:center;gap:10px;margin:12px 0 0;padding:8px 12px;text-align:start;border:1.5px dashed var(--teal);border-radius:var(--r-1);font-family:var(--f-ui);font-size:14px;line-height:1.5;color:var(--ink-2)}
 .books-blurb{margin:12px 0 0;font-family:var(--f-read);font-size:19px;line-height:1.75;text-align:start}
 .books-sheet-pos{margin:10px 0 0;font-size:18px;color:var(--brick-d)}
 .books-sheet-done{margin:10px 0 0}
