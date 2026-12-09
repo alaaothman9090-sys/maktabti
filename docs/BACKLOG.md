@@ -23,7 +23,7 @@ Code (coordinator or a subagent), **CX** = Codex (task file in `docs/codex/`, pa
 | Z-15 | Engine fixes (Gutenberg mirror, no work files in git, Egypt life+50 check, cron chain) | OW approval, then CC | `engine/**`, `.github/workflows/engine.yml` | see AUDIT #5–#7, #14 |
 | Z-16 | «السطوح»: «اطلع بص» moon/sky guide | CC | `app/js/branches/roof/**` | done (58ddb77); compass untested on a real phone |
 | Z-17 | «البوستة»: letter with a stamp you design, opened from a link | CC | `app/js/branches/post/**` | done (e2ac5e0); only the letter itself goes in the link (#fragment) |
-| Z-18 | «بيت جدّو»: voice interview saved on the phone only | CC | `app/js/branches/family/**` | after the 48 h |
+| Z-18 | «بيت جدّو»: voice interview saved on the phone only | CC | `app/js/branches/family/**` | done (98919b5); real phone mic untested |
 | Z-19 | «الزاوية»: prayer times on device + adhkar from a verified dataset with numbers and grades | OW picks the dataset, then CC | `app/js/branches/zawya/**`, `tools/` | only after a dataset is chosen (AUDIT #1, #15) |
 | Z-20 | Manual check on a real mid-range Android phone (fps, heat, battery) | OW | — | alley stays smooth on `low` for 2 minutes |
 | Z-22 | «كشك الجرايد»: daily newspaper from your memories, story of the day, proverb, classified ads linking places | CC | `app/js/branches/kiosk/**`, `app/css/kiosk.css` | one issue a day; news only from the device; links open places |
