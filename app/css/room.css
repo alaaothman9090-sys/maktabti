@@ -1,0 +1,430 @@
+/* أوضتي — an old Egyptian room at the real time of day. Every colour is mixed from css/tokens.css.
+   The scene is drawn on a 390×844 artboard; 1 artboard unit = --u, so it scales to any phone. */
+.room{
+  --u:min(calc(100vw / 390), calc(100vh / 844));
+  /* walls: roller-painted plaster over a glossy oil-paint dado */
+  --rm-wall:color-mix(in oklab,var(--rose) 30%,var(--paper));
+  --rm-wall-ink:color-mix(in oklab,var(--rose) 72%,var(--brick-d));
+  --rm-wall-hi:var(--paper);
+  --rm-ceil:color-mix(in oklab,var(--rm-wall) 62%,var(--ink-2));
+  --rm-ceil-dk:color-mix(in oklab,var(--rm-wall) 35%,var(--ink));
+  --rm-frieze:color-mix(in oklab,var(--rose) 50%,var(--dusk));
+  --rm-frieze-ink:color-mix(in oklab,var(--paper) 78%,var(--rose));
+  --rm-dado:color-mix(in oklab,var(--teal-d) 80%,var(--ink));
+  --rm-dado-hi:color-mix(in oklab,var(--teal) 65%,var(--paper));
+  --rm-plaster:color-mix(in oklab,var(--paper) 86%,var(--rose));
+  --rm-plaster-dk:color-mix(in oklab,var(--paper-3) 78%,var(--rose));
+  --rm-shadow:var(--ink);
+  /* wood, bakelite, brass, glass */
+  --rm-wood:color-mix(in oklab,var(--brick-d) 62%,var(--ink));
+  --rm-wood-hi:color-mix(in oklab,var(--brick) 55%,var(--mustard-d));
+  --rm-wood-dk:color-mix(in oklab,var(--ink) 82%,var(--night));
+  --rm-bake:color-mix(in oklab,var(--ink) 85%,var(--night));
+  --rm-bake-hi:color-mix(in oklab,var(--ink-2) 70%,var(--paper-3));
+  --rm-bezel:color-mix(in oklab,var(--ink) 85%,var(--night));
+  --rm-glass:color-mix(in oklab,var(--night) 55%,var(--teal-d));
+  --rm-glass-hi:color-mix(in oklab,var(--teal-d) 50%,var(--paper-3));
+  --rm-glass-dk:color-mix(in oklab,var(--night) 80%,var(--ink));
+  --rm-metal:color-mix(in oklab,var(--ink-3) 55%,var(--paper-3));
+  --rm-iron:color-mix(in oklab,var(--ink) 85%,var(--night));
+  --rm-cloth:color-mix(in oklab,var(--paper-3) 78%,var(--mustard-d));
+  --rm-cloth-dk:color-mix(in oklab,var(--ink-2) 70%,var(--mustard-d));
+  --rm-lace:color-mix(in oklab,var(--paper) 92%,var(--rose));
+  --rm-dial:color-mix(in oklab,var(--paper-3) 55%,var(--ink-3));
+  --rm-lamp-in:var(--paper-2); --rm-bulb:var(--paper-3);
+  /* window and things on the sill */
+  --rm-shutter:color-mix(in oklab,var(--olive) 58%,var(--teal-d));
+  --rm-shutter-dk:color-mix(in oklab,var(--rm-shutter) 68%,var(--ink));
+  --rm-shutter-hi:color-mix(in oklab,var(--olive) 45%,var(--paper));
+  --rm-frame:color-mix(in oklab,var(--paper-2) 70%,var(--ink-3));
+  --rm-marble:color-mix(in oklab,var(--paper) 90%,var(--sky));
+  --rm-marble-dk:color-mix(in oklab,var(--paper-3) 60%,var(--ink-3));
+  --rm-clay:color-mix(in oklab,var(--brick) 70%,var(--paper-3));
+  --rm-clay-hi:color-mix(in oklab,var(--brick) 42%,var(--paper-2));
+  --rm-clay-dk:color-mix(in oklab,var(--brick-d) 80%,var(--ink));
+  --rm-leaf:var(--olive); --rm-leaf-hi:color-mix(in oklab,var(--olive) 60%,var(--paper));
+  --rm-sky-day:var(--sky); --rm-sky-day-lo:color-mix(in oklab,var(--sky) 38%,var(--paper));
+  --rm-night-dk:color-mix(in oklab,var(--night) 80%,var(--ink));
+  --rm-roof:color-mix(in oklab,var(--sky) 45%,var(--ink-3));
+  --rm-palm:color-mix(in oklab,var(--night) 70%,var(--olive));
+  /* paper things */
+  --rm-sheet:var(--paper); --rm-sheet-dk:var(--paper-3);
+  --rm-card:color-mix(in oklab,var(--paper-2) 75%,var(--rose));
+  --rm-album:color-mix(in oklab,var(--brick-d) 70%,var(--rose));
+  --rm-photo:color-mix(in oklab,var(--paper) 85%,var(--paper-3));
+  --rm-sep-0:color-mix(in oklab,var(--ink) 90%,var(--brick-d));
+  --rm-sep-1:color-mix(in oklab,var(--ink-2) 85%,var(--mustard-d));
+  --rm-sep-2:color-mix(in oklab,var(--ink-3) 70%,var(--paper-3));
+  --rm-sep-3:color-mix(in oklab,var(--paper-3) 80%,var(--ink-3));
+  --rm-sep-4:color-mix(in oklab,var(--paper-2) 85%,var(--mustard));
+  /* the floor: cement tiles (بلاط) */
+  --rm-tile-a:color-mix(in oklab,var(--paper-2) 78%,var(--ink-3));
+  --rm-tile-b:color-mix(in oklab,var(--brick) 70%,var(--ink-2));
+  --rm-tile-c:color-mix(in oklab,var(--mustard) 70%,var(--ink-3));
+  --rm-tile-e:color-mix(in oklab,var(--teal-d) 72%,var(--ink-3));
+  --rm-grout:color-mix(in oklab,var(--ink) 35%,transparent);
+  --rm-rug-edge:color-mix(in oklab,var(--ink) 70%,var(--brick-d));
+  /* light */
+  --rm-dim-day:color-mix(in oklab,var(--paper-3) 62%,var(--ink-3));
+  --rm-dim-mg:color-mix(in oklab,var(--rose) 50%,var(--dusk));
+  --rm-dim-nt:color-mix(in oklab,var(--sky) 30%,var(--dusk));
+  --rm-warm:color-mix(in oklab,var(--lamp) 50%,var(--paper));
+  --L:calc(50% - 33 * var(--u)) calc(100% - 30px - 693 * var(--u));
+  position:absolute;inset:0;overflow:hidden;background:var(--rm-dado);isolation:isolate;
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+}
+@supports (height:100dvh){.room{--u:min(calc(100vw / 390), calc(100dvh / 844))}}
+.room[data-lamp=on]{--rm-lamp-in:var(--lamp);--rm-bulb:var(--lamp)}
+.room.room-radio-on{--rm-dial:var(--lamp)}
+.room-defs{position:absolute;width:0;height:0;overflow:hidden}
+
+/* ---------- scene layers ---------- */
+.room-scene{position:absolute;inset:0;transform-origin:0 0;transition:transform .8s cubic-bezier(.65,0,.25,1),filter .6s}
+.room-pl{position:absolute;transform:translate3d(calc(var(--px,0) * var(--d,0) * -12px),calc(var(--py,0) * var(--dy,0) * -8px),0)}
+.room-wall{left:-24px;right:-24px;top:0;bottom:0}
+.room-ceiling{position:absolute;left:0;right:0;top:-20px;bottom:calc(786 * var(--u));background:linear-gradient(var(--rm-ceil-dk),var(--rm-ceil));box-shadow:0 calc(-3 * var(--u)) 0 var(--rm-plaster) inset,0 calc(2 * var(--u)) 0 var(--rm-ceil-dk)}
+.room-wallpaper{position:absolute;left:0;top:0;display:block;width:100%;height:calc(100% - 346 * var(--u));background:var(--rm-wall)}
+.room-frieze{position:absolute;left:0;display:block;width:100%;bottom:calc(768 * var(--u));height:calc(18 * var(--u));box-shadow:0 2px 0 var(--rm-wall-ink)}
+.room-stains{position:absolute;left:0;right:0;top:0;bottom:calc(346 * var(--u));background:
+  radial-gradient(55% 22% at 12% 4%,color-mix(in oklab,var(--ink) 22%,transparent),transparent 70%),
+  radial-gradient(40% 18% at 92% 10%,color-mix(in oklab,var(--ink) 16%,transparent),transparent 70%),
+  radial-gradient(30% 12% at 40% 96%,color-mix(in oklab,var(--ink) 10%,transparent),transparent 75%),
+  linear-gradient(transparent 62%,color-mix(in oklab,var(--ink) 14%,transparent))}
+.room-dado{position:absolute;left:0;right:0;bottom:calc(192 * var(--u));height:calc(154 * var(--u));background:
+  linear-gradient(var(--mustard-d) 0 calc(3 * var(--u)),var(--rm-dado-hi) calc(3 * var(--u)) calc(4.5 * var(--u)),transparent calc(4.5 * var(--u))),
+  linear-gradient(to top,var(--rm-wood-dk) 0 calc(3 * var(--u)),var(--rm-wood) calc(3 * var(--u)) calc(11 * var(--u)),var(--rm-wood-hi) calc(11 * var(--u)) calc(12.5 * var(--u)),transparent calc(12.5 * var(--u))),
+  linear-gradient(100deg,transparent 18%,color-mix(in oklab,var(--paper) 12%,transparent) 36%,transparent 52%),
+  linear-gradient(color-mix(in oklab,var(--ink) 18%,transparent),transparent 30%),
+  var(--rm-dado)}
+
+/* the floor: a tiled plane seen in perspective, with a kilim */
+.room-floor{position:absolute;left:-30px;right:-30px;bottom:0;height:calc(192 * var(--u));overflow:hidden;perspective:calc(600 * var(--u));perspective-origin:50% calc(-232 * var(--u));background:var(--rm-tile-a)}
+.room-floor::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(color-mix(in oklab,var(--ink) 55%,transparent),transparent 40%),radial-gradient(120% 90% at 50% 100%,transparent 50%,color-mix(in oklab,var(--ink) 35%,transparent))}
+.room-floor-plane{--t:calc(46 * var(--u));position:absolute;left:-70%;right:-70%;bottom:0;height:calc(560 * var(--u));transform-origin:50% 100%;transform:rotateX(89deg);
+  background:
+    radial-gradient(circle,var(--rm-tile-c) 0 11%,transparent 12%),
+    radial-gradient(circle,transparent 0 25%,var(--rm-tile-b) 26% 31%,transparent 32%),
+    radial-gradient(circle at 0 0,var(--rm-tile-e) 0 21%,transparent 22%),
+    radial-gradient(circle at 100% 0,var(--rm-tile-e) 0 21%,transparent 22%),
+    radial-gradient(circle at 0 100%,var(--rm-tile-e) 0 21%,transparent 22%),
+    radial-gradient(circle at 100% 100%,var(--rm-tile-e) 0 21%,transparent 22%),
+    linear-gradient(90deg,var(--rm-grout) 0 1.5px,transparent 1.5px),
+    linear-gradient(var(--rm-grout) 0 1.5px,transparent 1.5px),
+    var(--rm-tile-a);
+  background-size:var(--t) var(--t);background-position:50% 100%}
+.room-rug{position:absolute;left:50%;bottom:calc(34 * var(--u));width:calc(250 * var(--u));height:calc(230 * var(--u));transform:translateX(-50%);
+  background:linear-gradient(to top,var(--rm-rug-edge) 0 3%,var(--mustard) 3% 5%,var(--brick) 5% 13%,var(--paper-2) 13% 14.5%,var(--teal-d) 14.5% 18%,var(--paper-2) 18% 19.5%,var(--brick) 19.5% 80.5%,var(--paper-2) 80.5% 82%,var(--teal-d) 82% 85.5%,var(--paper-2) 85.5% 87%,var(--brick) 87% 95%,var(--mustard) 95% 97%,var(--rm-rug-edge) 97%);
+  box-shadow:inset calc(7 * var(--u)) 0 0 var(--rm-rug-edge),inset calc(-7 * var(--u)) 0 0 var(--rm-rug-edge)}
+.room-rug::before{content:"";position:absolute;left:50%;top:50%;width:calc(80 * var(--u));height:calc(80 * var(--u));transform:translate(-50%,-50%) rotate(45deg);
+  background:radial-gradient(circle,var(--mustard) 0 14%,transparent 15%),linear-gradient(45deg,transparent 46%,var(--paper-2) 46% 54%,transparent 54%),linear-gradient(-45deg,transparent 46%,var(--paper-2) 46% 54%,transparent 54%),var(--teal-d);
+  box-shadow:0 0 0 calc(5 * var(--u)) var(--paper-2),0 0 0 calc(11 * var(--u)) var(--rm-rug-edge),0 0 0 calc(14 * var(--u)) var(--mustard)}
+.room-rug::after{content:"";position:absolute;left:5%;right:5%;top:calc(-12 * var(--u));bottom:calc(-12 * var(--u));
+  background:repeating-linear-gradient(90deg,var(--paper-2) 0 calc(1.6 * var(--u)),transparent calc(1.6 * var(--u)) calc(4.5 * var(--u))) top/100% calc(12 * var(--u)) no-repeat,repeating-linear-gradient(90deg,var(--paper-2) 0 calc(1.6 * var(--u)),transparent calc(1.6 * var(--u)) calc(4.5 * var(--u))) bottom/100% calc(12 * var(--u)) no-repeat}
+
+/* artboards: wall things, furniture, the lamp in front */
+.room-board{left:50%;top:auto;bottom:0;width:calc(390 * var(--u));height:calc(844 * var(--u));margin-left:calc(-195 * var(--u));pointer-events:none}
+.room-wallart{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible}
+.room-obj{position:absolute;left:calc(var(--x) * var(--u));top:calc(var(--y) * var(--u));width:calc(var(--w) * var(--u));height:calc(var(--h) * var(--u));display:block;margin:0;padding:0;border:0;border-radius:8px;background:none;color:inherit;cursor:pointer;pointer-events:auto;-webkit-tap-highlight-color:transparent;transition:transform var(--t-1) var(--ease),filter var(--t-2)}
+.room-obj svg{display:block;width:100%;height:100%;overflow:visible}
+.room-obj:hover,.room-obj:focus-visible{filter:drop-shadow(0 0 7px var(--lamp-glow)) brightness(1.07)}
+.room-obj:focus-visible{outline:3px dashed var(--mustard);outline-offset:4px}
+.room-obj:active{transform:scale(.985)}
+.room-cord{position:absolute;left:calc(161 * var(--u));top:calc(-420 * var(--u));width:max(1.5px,calc(1.6 * var(--u)));height:calc(526 * var(--u));background:linear-gradient(90deg,var(--rm-wood-dk),var(--ink-2))}
+.room-lamp{border-radius:50% 50% 40% 40%}
+.room-cord{transform-origin:50% 0;animation:room-sway 9s ease-in-out infinite}
+.room-lamp svg{transform-origin:calc(35 * var(--u)) calc(-524 * var(--u));animation:room-sway 9s ease-in-out infinite}
+@keyframes room-sway{0%,100%{transform:rotate(.4deg)}50%{transform:rotate(-.4deg)}}
+.room-lamp::after{content:"";position:absolute;left:50%;top:62%;width:calc(150 * var(--u));height:calc(150 * var(--u));transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;mix-blend-mode:screen;opacity:0;transition:opacity .45s;
+  background:radial-gradient(circle,color-mix(in oklab,var(--lamp) 85%,transparent) 0 6%,color-mix(in oklab,var(--lamp) 30%,transparent) 22%,transparent 62%)}
+.room[data-lamp=on] .room-lamp::after{opacity:1}
+
+/* light: dim by time of day, the lamp's warm pool, the window's shaft */
+.room-shade,.room-glow,.room-shaft{position:absolute;inset:-30px;pointer-events:none}
+.room-shade{mix-blend-mode:multiply}
+.room-shade::before,.room-shade::after{content:"";position:absolute;inset:0;transition:opacity .5s}
+.room-shade::after{opacity:0}
+.room[data-lamp=on] .room-shade::after{opacity:1}
+.room[data-lamp=on] .room-shade::before{opacity:0}
+.room[data-tod=day] .room-shade::before,.room[data-tod=day] .room-shade::after{background:radial-gradient(130% 95% at 72% 32%,transparent 42%,var(--rm-dim-day) 100%)}
+.room[data-tod=maghrib] .room-shade::before{background:linear-gradient(color-mix(in oklab,var(--rm-dim-mg) 80%,var(--paper)),var(--rm-dim-mg))}
+.room[data-tod=maghrib] .room-shade::after{background:radial-gradient(circle at var(--L),var(--rm-warm) 0,color-mix(in oklab,var(--rm-warm) 60%,var(--rm-dim-mg)) calc(170 * var(--u)),var(--rm-dim-mg) calc(560 * var(--u)))}
+.room[data-tod=night] .room-shade::before{background:radial-gradient(150% 110% at 62% 30%,color-mix(in oklab,var(--rm-dim-nt) 85%,var(--night)),color-mix(in oklab,var(--rm-dim-nt) 45%,var(--night)))}
+.room[data-tod=night] .room-shade::after{background:radial-gradient(circle at var(--L),var(--rm-warm) 0,color-mix(in oklab,var(--rm-warm) 45%,var(--rm-dim-nt)) calc(120 * var(--u)),var(--rm-dim-nt) calc(300 * var(--u)),color-mix(in oklab,var(--rm-dim-nt) 55%,var(--night)) calc(560 * var(--u)))}
+.room-glow{mix-blend-mode:screen;opacity:0;transition:opacity .5s;background:radial-gradient(circle at var(--L),color-mix(in oklab,var(--lamp) 42%,transparent) 0,color-mix(in oklab,var(--lamp) 12%,transparent) calc(140 * var(--u)),transparent calc(360 * var(--u)))}
+.room[data-lamp=on] .room-glow{opacity:.85}
+.room[data-tod=night][data-lamp=on] .room-glow{opacity:1}
+.room[data-tod=day][data-lamp=on] .room-glow{opacity:.45}
+.room-shaft{mix-blend-mode:screen}
+.room-shaft::before,.room-shaft::after{content:"";position:absolute;inset:0;opacity:0;transition:opacity .6s}
+.room-shaft::before{background:radial-gradient(calc(150 * var(--u)) calc(190 * var(--u)) at calc(50% + 93 * var(--u)) calc(100% - 30px - 614 * var(--u)),var(--rm-sun) 0,transparent 100%)}
+.room-shaft::after{background:linear-gradient(200deg,var(--rm-sun),color-mix(in oklab,var(--rm-sun) 55%,transparent));
+  clip-path:polygon(calc(50% - 45 * var(--u)) calc(100% - 30px - 172 * var(--u)),calc(50% + 67 * var(--u)) calc(100% - 30px - 172 * var(--u)),calc(50% + 35 * var(--u)) calc(100% - 30px - 84 * var(--u)),calc(50% - 143 * var(--u)) calc(100% - 30px - 84 * var(--u)))}
+.room[data-tod=day]{--rm-sun:color-mix(in oklab,var(--paper) 85%,var(--lamp))}
+.room[data-tod=maghrib]{--rm-sun:color-mix(in oklab,var(--mustard) 70%,var(--rose))}
+.room[data-tod=night]{--rm-sun:color-mix(in oklab,var(--sky) 60%,var(--paper))}
+.room[data-tod=day] .room-shaft::before{opacity:.42}.room[data-tod=day] .room-shaft::after{opacity:.38}
+.room[data-tod=maghrib] .room-shaft::before{opacity:.5}.room[data-tod=maghrib] .room-shaft::after{opacity:.34}
+.room[data-tod=night] .room-shaft::before{opacity:.16}
+.room-mote{position:absolute;left:calc(50% + (22 + var(--i) * 12) * var(--u));top:calc(100% - 30px - (470 - var(--i) * 21) * var(--u));width:3px;height:3px;border-radius:50%;background:var(--rm-sun);opacity:0;
+  animation:room-mote calc(9s + var(--i) * 1.3s) linear infinite;animation-delay:calc(var(--i) * -2.3s)}
+@keyframes room-mote{0%{transform:translate(0,0);opacity:0}15%{opacity:.9}50%{transform:translate(calc(-14 * var(--u)),calc(-28 * var(--u)))}85%{opacity:.6}100%{transform:translate(calc(-28 * var(--u)),calc(-54 * var(--u)));opacity:0}}
+.room[data-tod=night] .room-mote{display:none}
+
+/* the window's sky follows the clock */
+.room-sky>g[class^="room-sky-"]{display:none}
+.room[data-tod=day] .room-sky-day,.room[data-tod=maghrib] .room-sky-maghrib,.room[data-tod=night] .room-sky-night{display:inline}
+.room-roofs{fill:var(--rm-roof)}
+.room[data-tod=maghrib] .room-roofs{fill:color-mix(in oklab,var(--dusk) 55%,var(--night))}
+.room[data-tod=night] .room-roofs{fill:color-mix(in oklab,var(--night) 65%,var(--ink))}
+.room-roofs-lit{display:none}
+.room[data-tod=maghrib] .room-roofs-lit,.room[data-tod=night] .room-roofs-lit{display:inline}
+.room-star{animation:room-twinkle 3.2s ease-in-out infinite;animation-delay:calc(var(--i) * -.37s)}
+@keyframes room-twinkle{50%{opacity:.25}}
+
+/* header and the first-visit hint */
+.room-top{position:absolute;left:0;right:0;top:0;z-index:5;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:calc(10px + var(--safe-t)) var(--pad) 18px;pointer-events:none;
+  background:linear-gradient(color-mix(in oklab,var(--ink) 45%,transparent),transparent);transition:opacity var(--t-2),transform var(--t-2)}
+.room-top>*{pointer-events:auto}
+.room-title h1{font-size:var(--fs-2);color:var(--paper);text-shadow:0 2px 0 var(--brick-d),0 4px 10px rgba(0,0,0,.35)}
+.room-title p{margin:2px 0 0;color:var(--paper);font-size:16px;opacity:.92;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.room-hint{position:absolute;left:50%;bottom:calc(16px + var(--safe-b));z-index:5;margin:0;padding:6px 18px;white-space:nowrap;background:var(--paper);color:var(--ink);border-radius:var(--r-1);box-shadow:var(--shade);font-size:18px;
+  transform:translateX(-50%) rotate(-1.5deg);opacity:0;pointer-events:none;transition:opacity var(--t-3)}
+.room-hinting .room-hint{opacity:1}
+.room-zoomed .room-top,.room-zoomed .room-hint{opacity:0;transform:translateY(-10px);pointer-events:none}
+.room-zoomed .room-hint{transform:translateX(-50%)}
+.room[data-q=high].room-zoomed .room-scene{filter:blur(2px) brightness(.8)}
+
+/* ---------- views (an object opened in front of the zoomed room) ---------- */
+.room-stagehost{position:absolute;inset:0;z-index:8;pointer-events:none}
+.room-view{position:absolute;inset:0;display:flex;flex-direction:column;pointer-events:auto;opacity:0;transition:opacity .35s var(--ease);
+  background:radial-gradient(120% 85% at 50% 42%,color-mix(in oklab,var(--night) 30%,transparent),color-mix(in oklab,var(--night) 78%,transparent))}
+.room-view.room-in{opacity:1}
+.room-view.room-out{opacity:0;pointer-events:none;transition-duration:.25s}
+.room-vhead{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(10px + var(--safe-t)) var(--pad) 6px}
+.room-vhead h2{font-size:var(--fs-2);color:var(--paper);outline:none;text-shadow:0 2px 0 var(--brick-d),0 4px 10px rgba(0,0,0,.4)}
+.room-vbody{flex:1;overflow-x:hidden;overflow-y:auto;padding:0 var(--pad) calc(22px + var(--safe-b));-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.room-view .btn:disabled{opacity:.45;cursor:default;transform:none}
+.room-view [hidden]{display:none !important}
+
+/* ---------- النتيجة ---------- */
+.room-cal{--sw:min(236px,64vw);--sh:calc(var(--sw) * 1.16)}
+.room-cal .room-vbody{display:flex;flex-direction:column;align-items:center}
+.room-cal-board{position:relative;z-index:2;margin-top:36px;width:calc(var(--sw) + 40px);padding:12px 12px 16px;border-radius:4px;
+  background-color:var(--rm-card);background-image:var(--foxing),var(--noise);box-shadow:var(--shade-2),inset 0 0 0 1.5px color-mix(in oklab,var(--brick) 60%,transparent),inset 0 0 0 5px var(--rm-card),inset 0 0 0 6px color-mix(in oklab,var(--brick) 40%,transparent)}
+.room-cal-board::before{content:"";position:absolute;left:14%;right:14%;top:-30px;height:30px;pointer-events:none;
+  background:linear-gradient(to top right,transparent calc(50% - .8px),var(--ink-2) 50%,transparent calc(50% + .8px)) left/50% 100% no-repeat,linear-gradient(to top left,transparent calc(50% - .8px),var(--ink-2) 50%,transparent calc(50% + .8px)) right/50% 100% no-repeat}
+.room-cal-nail{position:absolute;left:50%;top:-36px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:radial-gradient(circle at 35% 30%,var(--lamp),var(--mustard-d) 70%);box-shadow:1px 2px 2px rgba(0,0,0,.4)}
+.room-cal-print{text-align:center;padding:6px;background:var(--paper);border:1px solid color-mix(in oklab,var(--brick) 50%,transparent)}
+.room-cal-pic{aspect-ratio:2.3/1;overflow:hidden;border:2px solid var(--rm-wood-dk)}
+.room-cal-pic svg{display:block;width:100%;height:100%}
+.room-cal-name{margin:4px 0 0;font-family:var(--f-poster);font-size:24px;line-height:1.15;color:var(--brick)}
+.room-cal-gift{margin:0;font-size:11.5px;color:var(--ink-2)}
+.room-cal-pad{position:relative;width:var(--sw);height:calc(var(--sh) + 12px);margin:12px auto 0;perspective:900px}
+.room-cal-edges{position:absolute;left:2px;right:-3px;top:12px;bottom:-5px;background:repeating-linear-gradient(var(--paper-3) 0 1px,var(--paper) 1px 3px);box-shadow:var(--shade)}
+.room-cal-under{position:absolute;left:0;right:0;top:10px;height:var(--sh);display:grid;place-items:center;background-color:var(--paper);background-image:var(--noise)}
+.room-cal-nday{font-family:var(--f-poster);font-size:calc(var(--sw) * .5);line-height:1;color:var(--ink-3);opacity:.28}
+.room-cal-tomorrow{position:absolute;font-size:30px;transform:rotate(-12deg)}
+.room-cal-sheet{position:absolute;left:0;top:10px;z-index:2;width:var(--sw);height:var(--sh);transform-style:preserve-3d;transform-origin:50% 0;cursor:grab;touch-action:none;outline:none;transition:transform .45s var(--ease-paper)}
+.room-cal-sheet:focus-visible .room-face{outline:3px dashed var(--mustard);outline-offset:3px}
+.room-cal-sheet.room-pulling{transition:none;cursor:grabbing}
+.room-face{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding:20px 12px 10px;text-align:center;-webkit-backface-visibility:hidden;backface-visibility:hidden;
+  background-color:var(--paper);background-image:var(--foxing),var(--noise);box-shadow:0 1px 0 var(--paper-3),2px 4px 10px rgba(56,40,27,.22)}
+.room-ripped .room-face{clip-path:var(--rip)}
+.room-recto::before{content:"";position:absolute;left:6px;right:6px;top:9px;border-top:2px dotted color-mix(in oklab,var(--ink-3) 70%,transparent)}
+.room-f-month{margin:4px 0 0;font-weight:700;font-size:16px;color:var(--ink-2)}
+.room-f-day{margin:2px 0 0;font-family:var(--f-poster);font-size:calc(var(--sw) * .62);line-height:.85;color:var(--ink);text-shadow:1px 1px 0 color-mix(in oklab,var(--ink) 15%,transparent)}
+.room-f-week{margin:0;font-weight:700;font-size:23px;color:var(--ink)}
+.room-fri .room-f-day,.room-fri .room-f-week{color:var(--brick)}
+.room-f-foot{display:flex;justify-content:space-between;gap:6px;width:100%;margin-top:auto;padding-top:6px;border-top:var(--line);font-size:12.5px;line-height:1.35;color:var(--ink-2)}
+.room-f-foot span{display:flex;flex-direction:column}
+.room-f-foot small{font-size:10.5px;color:var(--brick)}
+.room-verso{transform:rotateY(180deg);justify-content:center;gap:4px;padding:22px 18px 14px;background-color:color-mix(in oklab,var(--paper) 82%,var(--paper-2))}
+.room-b-ghost{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--f-poster);font-size:calc(var(--sw) * .55);color:var(--ink);opacity:.06;transform:scaleX(-1);pointer-events:none}
+.room-b-k{font-size:12px;font-weight:700;color:var(--brick);letter-spacing:.5px}
+.room-b-say{position:relative;margin:2px 0;font-family:var(--f-read);font-size:19px;line-height:1.75;color:var(--ink)}
+.room-b-from{position:relative;margin:0;font-size:15px;color:var(--ink-2)}
+.room-cal-stub{position:absolute;left:0;right:0;top:8px;z-index:3;height:12px;display:none;background:var(--paper)}
+.room-torn .room-cal-stub,.room-ripping .room-cal-stub{display:block}
+.room-cal-bind{position:absolute;left:-5px;right:-5px;top:0;z-index:4;height:15px;border-radius:2px;background:linear-gradient(var(--brick),var(--brick-d));box-shadow:0 2px 3px rgba(56,40,27,.35)}
+.room-cal-bind::before,.room-cal-bind::after{content:"";position:absolute;top:5px;width:12px;height:4px;border-radius:1px;background:var(--paper-3)}
+.room-cal-bind::before{left:22%}.room-cal-bind::after{right:22%}
+.room-cal-land{position:relative;z-index:3;width:var(--sw);height:0;perspective:1000px;transition:height .4s var(--ease)}
+.room-torn .room-cal-land{height:calc(var(--sh) - 120px)}
+.room-cal-spot,.room-cal-land>.room-cal-sheet{position:absolute;left:0;top:-140px;width:var(--sw);height:var(--sh)}
+.room-cal-spot{pointer-events:none;visibility:hidden}
+.room-cal-sheet.room-landed{cursor:pointer;transform:rotateY(180deg) rotateZ(-3deg);transition:transform .7s var(--ease)}
+.room-cal-sheet.room-landed.room-front-up{transform:rotateZ(-3deg)}
+.room-cal-foot{position:relative;z-index:1;margin-top:22px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;color:var(--paper)}
+.room-cal-say{margin:0;font-size:21px;text-shadow:0 2px 4px rgba(0,0,0,.45)}
+.room-cal-count{margin:0;font-size:15px;opacity:.88}
+.room-nudge{animation:room-nudge .6s}
+@keyframes room-nudge{30%{transform:translateY(6px)}60%{transform:translateY(-2px)}}
+
+/* ---------- التليفزيون ---------- */
+.room-tvv .room-vbody{display:flex;flex-direction:column;align-items:center}
+.room-tv{position:relative;width:min(372px,96vw);margin-top:6px}
+.room-tv-cab{position:relative;padding:14px 14px 12px;border-radius:22px;
+  background:repeating-linear-gradient(97deg,transparent 0 9px,color-mix(in oklab,var(--rm-wood-dk) 22%,transparent) 9px 10px,transparent 10px 23px),linear-gradient(135deg,var(--rm-wood-hi),var(--rm-wood) 45%,var(--rm-wood-dk));
+  box-shadow:inset 0 0 0 2px color-mix(in oklab,var(--rm-wood-hi) 70%,transparent),inset 0 -8px 14px rgba(0,0,0,.35),0 20px 34px rgba(0,0,0,.5)}
+.room-tv-bezel{padding:10px;border-radius:30px;background:linear-gradient(var(--rm-bezel),color-mix(in oklab,var(--rm-bezel) 80%,var(--ink-3)));box-shadow:inset 0 0 0 2px var(--mustard-d),inset 0 4px 12px rgba(0,0,0,.6)}
+.room-tube{position:relative;aspect-ratio:1/.95;overflow:hidden;border-radius:16% / 17%;background:radial-gradient(90% 80% at 42% 38%,var(--rm-glass-hi),var(--rm-glass) 58%,var(--rm-glass-dk));box-shadow:inset 0 0 34px rgba(0,0,0,.85)}
+.room-tube-in{position:absolute;inset:0;color:var(--paper);filter:grayscale(1) contrast(1.06)}
+.room-tube:not([data-state=off]):not([data-state=still]) .room-tube-in{background:radial-gradient(100% 90% at 50% 45%,color-mix(in oklab,var(--ink) 55%,var(--paper-3)),color-mix(in oklab,var(--ink) 85%,var(--night)))}
+.room-tube-fx,.room-tube-snow,.room-tube-glass,.room-tube-dot{position:absolute;pointer-events:none}
+.room-tube-fx{inset:0;opacity:0;transition:opacity .3s;background:repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 1px,transparent 1px 3px),radial-gradient(110% 100% at 50% 50%,transparent 56%,rgba(0,0,0,.62) 100%)}
+.room-tube:not([data-state=off]):not([data-state=still]) .room-tube-fx{opacity:1;animation:room-flicker 5s steps(1) infinite}
+.room-tube-fx::after{content:"";position:absolute;inset:-40px;background-image:var(--noise);opacity:.2;animation:room-grain .45s steps(3) infinite}
+.room-tube-snow{inset:-40px;background-image:var(--noise);background-size:70px 70px;opacity:0;filter:grayscale(1) contrast(4) brightness(1.7)}
+.room-snowing .room-tube-snow{opacity:.85;animation:room-grain .12s steps(3) infinite}
+.room-tube-glass{inset:0;border-radius:inherit;background:radial-gradient(65% 40% at 30% 12%,rgba(255,255,255,.17),transparent 62%),radial-gradient(130% 120% at 50% 50%,transparent 62%,rgba(255,255,255,.05) 74%,transparent 80%),linear-gradient(color-mix(in oklab,var(--sky) 7%,transparent),transparent);
+  box-shadow:inset 0 0 26px rgba(0,0,0,.7),inset 0 0 2px rgba(255,255,255,.25)}
+.room-tube-dot{left:50%;top:50%;width:12px;height:12px;margin:-6px;border-radius:50%;opacity:0;background:radial-gradient(circle,var(--paper),color-mix(in oklab,var(--paper) 40%,transparent) 45%,transparent 70%)}
+.room-afterglow .room-tube-dot{animation:room-dot 2.4s ease-out}
+.room-warmup{animation:room-warm 1.3s cubic-bezier(.2,.7,.2,1) both}
+.room-collapse{animation:room-off .95s cubic-bezier(.6,0,.4,1) both}
+.room-roll{animation:room-roll .38s ease-out}
+@keyframes room-warm{0%{transform:scale(.03,.012);filter:grayscale(1) brightness(6)}38%{transform:scale(1,.014);filter:grayscale(1) brightness(3)}100%{transform:none;filter:grayscale(1) contrast(1.06)}}
+@keyframes room-off{0%{transform:none;filter:grayscale(1) brightness(1)}45%{transform:scale(1,.012);filter:grayscale(1) brightness(4)}78%{transform:scale(.03,.012);filter:grayscale(1) brightness(6)}100%{transform:scale(0);filter:grayscale(1) brightness(6)}}
+@keyframes room-roll{0%{transform:translateY(-16%);filter:grayscale(1) blur(2px) brightness(1.5)}100%{transform:none}}
+@keyframes room-dot{0%{opacity:0}30%{opacity:1;transform:scale(1.5)}100%{opacity:0;transform:scale(.5)}}
+@keyframes room-flicker{0%{opacity:1}31%{opacity:.93}32%{opacity:1}67%{opacity:.96}68%{opacity:1}}
+@keyframes room-grain{0%{transform:translate(0,0)}33%{transform:translate(-14px,9px)}66%{transform:translate(10px,-12px)}}
+.room-card{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:20px;text-align:center}
+.room-card b{font-family:var(--f-poster);font-weight:400;font-size:28px;line-height:1.2}
+.room-card small{font-size:14px;opacity:.85}
+.room-ident svg{width:104px;height:104px}
+.room-endcard b{font-size:44px;letter-spacing:.5px}
+.room-endcard{background:radial-gradient(circle at 50% 50%,color-mix(in oklab,var(--paper-3) 40%,var(--ink)),color-mix(in oklab,var(--ink) 90%,var(--night)))}
+.room-tpcard{padding:0}
+.room-tpcard svg{width:100%;height:100%;display:block}
+.room-prog{position:absolute;inset:0;display:flex;flex-direction:column}
+.room-prog-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:14px 26px 0;padding-bottom:4px;font-size:13px;border-bottom:1px solid color-mix(in oklab,var(--paper) 35%,transparent)}
+.room-prog-h b{font-family:var(--f-poster);font-weight:400;font-size:19px}
+.room-prog-body{flex:1;overflow-y:auto;padding:8px 30px 30px;font-family:var(--f-read);font-size:18px;line-height:1.75;scrollbar-width:none;outline:none}
+.room-prog-body::-webkit-scrollbar{display:none}
+.room-prog-body h3{margin:4px 0 8px;font-size:25px;text-align:center}
+.room-prog-body p,.room-prog-body ul{margin:0 0 .5em}
+.room-prog-body ul{padding-inline-start:1.2em}
+.room-verse{display:flex;flex-direction:column;align-items:center;text-align:center;font-weight:700}
+.room-reveal{display:flex;margin:12px auto 4px;font-family:var(--f-ui);font-size:16px}
+.room-sol{margin-top:10px;padding-top:8px;border-top:1px dashed color-mix(in oklab,var(--paper) 50%,transparent)}
+.room-sol h4{margin:0 0 4px;font-family:var(--f-poster);font-weight:400;font-size:21px}
+.room-take{margin-top:10px !important;font-family:var(--f-hand);font-size:19px;text-align:center;opacity:.92}
+.room-src{font-family:var(--f-ui);font-size:12px;text-align:center;opacity:.6}
+.room-tc{position:absolute;inset:0;display:grid;place-items:center;background:radial-gradient(circle at 50% 45%,color-mix(in oklab,var(--paper-3) 45%,var(--ink)),color-mix(in oklab,var(--ink) 90%,var(--night)));animation:room-tc-out .5s 1.9s forwards}
+.room-tc.room-tc-gone{animation:room-tc-out .25s forwards}
+@keyframes room-tc-out{to{opacity:0;visibility:hidden}}
+.room-tc-frame{display:flex;flex-direction:column;align-items:center;gap:6px;max-width:82%;padding:18px 20px;text-align:center;border:3px double var(--paper);outline:1px solid color-mix(in oklab,var(--paper) 60%,transparent);outline-offset:6px}
+.room-tc-frame small{font-size:12px;letter-spacing:1px;opacity:.85}
+.room-tc-frame b{font-family:var(--f-poster);font-weight:400;font-size:36px;line-height:1.1}
+.room-tc-frame span{font-size:20px;line-height:1.35}
+.room-tc-frame i{font-style:normal;font-size:12px;opacity:.7}
+.room-tv-panel{display:flex;align-items:center;gap:12px;margin-top:12px;padding:0 2px}
+.room-tv-grille{flex:1;height:66px;display:grid;place-items:center;border-radius:6px;
+  background:repeating-linear-gradient(90deg,var(--rm-wood) 0 5px,transparent 5px 13px),repeating-linear-gradient(45deg,var(--rm-cloth) 0 2px,var(--rm-cloth-dk) 2px 3px);box-shadow:inset 0 2px 7px rgba(0,0,0,.55)}
+.room-tv-brand{padding:0 12px;border-radius:4px;font-family:var(--f-hand);font-weight:700;font-size:16px;color:var(--rm-wood-dk);background:radial-gradient(circle at 35% 30%,var(--lamp),var(--mustard-d))}
+.room-knob{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:64px;min-height:44px;padding:0;border:0;background:none;color:var(--paper);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.room-knob small{font-size:12px;opacity:.85}
+.room-knob-cap{position:relative;width:52px;height:52px;border-radius:50%;transition:transform .45s var(--ease-paper);
+  background:radial-gradient(circle at 35% 30%,color-mix(in oklab,var(--rm-bake-hi) 60%,transparent),transparent 60%),repeating-conic-gradient(var(--rm-bake) 0 7deg,color-mix(in oklab,var(--rm-bake) 70%,var(--rm-bake-hi)) 7deg 14deg);
+  box-shadow:0 0 0 3px var(--mustard-d),0 0 0 6px var(--rm-wood-dk),0 4px 8px rgba(0,0,0,.5)}
+.room-knob-cap::before{content:"";position:absolute;left:50%;top:5px;width:5px;height:16px;margin-left:-2.5px;border-radius:3px;background:var(--paper-2)}
+.room-knob[aria-pressed=true] .room-knob-cap{transform:rotate(62deg)}
+.room-knob:focus-visible{outline:3px dashed var(--mustard);outline-offset:4px;border-radius:8px}
+.room-knob.room-nope .room-knob-cap{animation:room-nope .4s}
+@keyframes room-nope{25%{transform:rotate(-14deg)}75%{transform:rotate(10deg)}}
+.room-tvv[data-state=off] [data-room-power] .room-knob-cap{animation:room-ask 2.6s ease-in-out infinite}
+@keyframes room-ask{0%,70%,100%{box-shadow:0 0 0 3px var(--mustard-d),0 0 0 6px var(--rm-wood-dk),0 4px 8px rgba(0,0,0,.5)}85%{box-shadow:0 0 0 3px var(--lamp),0 0 0 6px var(--rm-wood-dk),0 0 18px var(--lamp-glow)}}
+.room-tv-legs{position:relative;height:44px;margin:0 30px}
+.room-tv-legs i{position:absolute;top:-2px;width:13px;height:46px;background:linear-gradient(90deg,var(--rm-wood-dk),var(--rm-wood));clip-path:polygon(0 0,100% 0,72% 100%,28% 100%)}
+.room-tv-legs i:first-child{left:0;transform:rotate(9deg);transform-origin:top}
+.room-tv-legs i:last-child{right:0;transform:rotate(-9deg);transform-origin:top}
+.room-tv-ctl{display:flex;align-items:center;justify-content:space-between;gap:8px;width:min(372px,96vw);margin-top:4px}
+.room-tv-n{flex:1;color:var(--paper);font-size:14px;text-align:center}
+.room-tv-note{min-height:1.6em;margin:12px 0 0;color:var(--paper);font-size:19px;text-align:center;text-shadow:0 2px 4px rgba(0,0,0,.45)}
+
+/* ---------- ألبوم الصور ---------- */
+.room-alb .room-vbody{display:flex;flex-direction:column;align-items:center}
+.room-alb-book{position:relative;flex:0 0 auto;width:min(352px,92vw);height:min(600px,max(460px,calc(100vh - 170px)));margin-top:6px;perspective:1600px;border-radius:5px 10px 10px 5px;
+  background:linear-gradient(90deg,var(--rm-album),color-mix(in oklab,var(--rm-album) 78%,var(--ink)));box-shadow:inset 0 0 0 2px color-mix(in oklab,var(--mustard) 45%,transparent),0 18px 32px rgba(0,0,0,.5)}
+.room-alb-spine{position:absolute;top:10px;bottom:10px;right:4px;width:20px;background:radial-gradient(circle,var(--rm-wood-dk) 0 3px,transparent 3.5px) center/20px 34px repeat-y,linear-gradient(90deg,color-mix(in oklab,var(--rm-album) 70%,var(--ink)),var(--rm-album))}
+.room-alb-page{position:absolute;top:10px;bottom:10px;left:8px;right:26px;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;gap:10px;padding:16px 12px;overflow:hidden;transform-origin:100% 50%;-webkit-backface-visibility:hidden;backface-visibility:hidden;
+  background-color:color-mix(in oklab,var(--ink) 78%,var(--night));background-image:var(--noise),linear-gradient(90deg,rgba(255,255,255,.04),transparent 30%,transparent 85%,rgba(0,0,0,.35));box-shadow:inset -12px 0 18px rgba(0,0,0,.45)}
+.room-photo{margin:0;width:min(232px,76%);display:flex;flex-direction:column;align-items:center;transform:rotate(var(--tilt))}
+.room-photo:nth-child(2){align-self:flex-start;margin-inline-start:6%}
+.room-photo:nth-child(1):not(:only-child){align-self:flex-end;margin-inline-end:4%}
+.room-print{position:relative;width:100%;aspect-ratio:4/3}
+.room-print-edge{position:absolute;left:-6px;top:-6px;width:calc(100% + 12px);height:calc(100% + 12px);filter:drop-shadow(1px 3px 2px rgba(0,0,0,.55))}
+.room-print-img{position:absolute;inset:6px;overflow:hidden;background:var(--rm-sep-3);box-shadow:inset 0 0 0 1px color-mix(in oklab,var(--ink) 25%,transparent)}
+.room-print-img svg{display:block;width:100%;height:100%}
+.room-corner{position:absolute;width:24px;height:24px;background:linear-gradient(135deg,color-mix(in oklab,var(--ink) 72%,var(--paper-3)) 50%,transparent 50%);filter:drop-shadow(1px 1px 1px rgba(0,0,0,.4))}
+.room-corner:nth-of-type(1){left:-9px;top:-9px}
+.room-corner:nth-of-type(2){right:-9px;top:-9px;transform:rotate(90deg)}
+.room-corner:nth-of-type(3){right:-9px;bottom:-9px;transform:rotate(180deg)}
+.room-corner:nth-of-type(4){left:-9px;bottom:-9px;transform:rotate(270deg)}
+.room-photo figcaption{display:flex;flex-direction:column;gap:2px;max-width:104%;margin-top:14px;font-family:var(--f-hand);line-height:1.4;text-align:center;color:var(--paper)}
+.room-photo figcaption b{font-size:19px}
+.room-photo figcaption span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:15.5px;opacity:.9}
+.room-photo figcaption time{font-family:var(--f-ui);font-size:12.5px;opacity:.7}
+.room-alb-title{justify-content:center}
+.room-alb-frame{position:relative;flex:1;width:92%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:26px 14px;border:1.5px solid color-mix(in oklab,var(--paper) 50%,transparent);outline:1px solid color-mix(in oklab,var(--paper) 25%,transparent);outline-offset:6px;
+  background:radial-gradient(circle at 0 0,color-mix(in oklab,var(--paper) 60%,transparent) 0 3px,transparent 3.5px),radial-gradient(circle at 100% 0,color-mix(in oklab,var(--paper) 60%,transparent) 0 3px,transparent 3.5px),radial-gradient(circle at 0 100%,color-mix(in oklab,var(--paper) 60%,transparent) 0 3px,transparent 3.5px),radial-gradient(circle at 100% 100%,color-mix(in oklab,var(--paper) 60%,transparent) 0 3px,transparent 3.5px)}
+.room-alb-since,.room-alb-hint{margin:0;font-family:var(--f-hand);color:var(--paper);text-align:center;opacity:.75;font-size:15.5px}
+.room-alb-hint{position:absolute;bottom:12px;left:10px;right:10px;font-size:13.5px;opacity:.55}
+.room-alb-name{margin:0;font-family:var(--f-hand);font-weight:700;font-size:42px;color:var(--paper);text-shadow:0 2px 0 rgba(0,0,0,.4)}
+.room-alb-orn{width:130px;height:12px;opacity:.6;background:radial-gradient(circle,var(--paper) 0 2.5px,transparent 3px) center/18px 12px repeat-x}
+.room-alb-intro,.room-alb-week{margin:0;font-family:var(--f-hand);font-size:19px;color:var(--paper);text-align:center}
+.room-alb-week b{font-family:var(--f-poster);font-weight:400;color:var(--mustard)}
+.room-blank .room-print-img{background:linear-gradient(135deg,var(--rm-sep-4),var(--rm-sep-3))}
+.room-alb-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;width:min(352px,92vw);margin-top:14px}
+.room-alb-n{flex:1;color:var(--paper);font-size:14px;text-align:center;white-space:nowrap}
+.room-alb-nav .btn,.room-tv-ctl .btn{padding-inline:12px}
+
+/* ---------- الدُّرج ---------- */
+.room-drw .room-vbody{display:flex;flex-direction:column;align-items:center}
+.room-drw-box{position:relative;width:min(372px,96vw);margin:8px 0 70px;padding:10px 14px 22px;border:14px solid;border-bottom:0;border-color:var(--rm-wood-dk) var(--rm-wood) transparent var(--rm-wood);border-radius:4px 4px 0 0;
+  background:linear-gradient(color-mix(in oklab,var(--ink) 55%,transparent),transparent 40px),repeating-linear-gradient(90deg,transparent 0 46px,color-mix(in oklab,var(--rm-wood-dk) 40%,transparent) 46px 48px),linear-gradient(var(--rm-wood),var(--rm-wood-hi))}
+.room-drw-box::after{content:"";position:absolute;left:-14px;right:-14px;bottom:-60px;height:60px;border-radius:0 0 4px 4px;
+  background:radial-gradient(ellipse 34px 10px at 50% 52%,transparent 60%,var(--mustard-d) 62% 78%,transparent 80%),radial-gradient(circle at 50% 28%,var(--lamp) 0 4px,var(--mustard-d) 5px,transparent 6px),linear-gradient(var(--rm-wood-hi) 0 4px,var(--rm-wood) 4px calc(100% - 6px),var(--rm-wood-dk) calc(100% - 6px));
+  box-shadow:0 14px 26px rgba(0,0,0,.5)}
+.room-drw-decor{display:block;width:100%;height:auto;margin:0 0 6px}
+.room-set{padding:12px 16px 16px;transform:rotate(-.8deg);
+  background-image:linear-gradient(transparent 46px,color-mix(in oklab,var(--brick) 55%,transparent) 46px 47.5px,transparent 47.5px),repeating-linear-gradient(transparent 0 27px,color-mix(in oklab,var(--sky) 38%,transparent) 27px 28px),var(--foxing),var(--noise)}
+.room-set h3{margin:0 0 12px;font-size:27px;color:var(--brick)}
+.room-q{margin:0;padding:0;border:0;min-width:0}
+.room-q legend{margin-bottom:6px;padding:0;font-weight:700}
+.room-q-opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.room-q-opt{position:relative;display:block;cursor:pointer}
+.room-q-opt input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.room-q-opt span{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:70px;padding:6px 4px;text-align:center;border-radius:var(--r-1);background:var(--paper-2);box-shadow:var(--shade);outline:1.5px dashed color-mix(in oklab,var(--ink) 30%,transparent);outline-offset:-5px;transition:transform var(--t-1)}
+.room-q-opt b{font-family:var(--f-poster);font-weight:400;font-size:19px;line-height:1.2}
+.room-q-opt small{font-size:11.5px;line-height:1.3;color:var(--ink-2)}
+.room-q-opt input:checked+span{background:var(--mustard);transform:translateY(1px) rotate(-1deg);box-shadow:1px 2px 0 rgba(56,40,27,.3)}
+.room-q-opt input:checked+span small{color:var(--ink)}
+.room-q-opt input:focus-visible+span{outline:3px solid var(--mustard-d)}
+.room-snd{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px;font-weight:700}
+.room-switch{position:relative;display:inline-flex;align-items:stretch;min-width:132px;min-height:44px;padding:4px;border:0;border-radius:999px;background:var(--rm-wood-dk);color:var(--paper);cursor:pointer;box-shadow:inset 0 2px 5px rgba(0,0,0,.55)}
+.room-switch i{position:absolute;top:4px;bottom:4px;width:calc(50% - 4px);inset-inline-start:4px;border-radius:999px;background:radial-gradient(circle at 35% 30%,var(--paper),var(--paper-3));box-shadow:0 2px 3px rgba(0,0,0,.45);transition:inset-inline-start .25s var(--ease)}
+.room-switch[aria-checked=false] i{inset-inline-start:50%}
+.room-switch b{position:relative;flex:1;display:grid;place-items:center;font-size:14px;transition:color .2s}
+.room-switch[aria-checked=true] .room-on,.room-switch[aria-checked=false] .room-off{color:var(--ink)}
+.room-switch:focus-visible{outline:3px solid var(--mustard);outline-offset:3px}
+.room-about{margin-top:16px;padding:12px 16px;transform:rotate(.8deg)}
+.room-about h3{margin:0 0 4px;font-size:23px;color:var(--teal-d)}
+.room-about p{margin:0 0 .4em;font-size:15.5px;line-height:1.7}
+.room-wipe{display:flex;margin:18px auto 0;background:var(--brick);color:var(--paper)}
+.room-wipe::after,.room-wipe-yes::after{border-color:color-mix(in oklab,var(--paper) 45%,transparent)}
+.room-wipe-sheet{padding-top:6px;text-align:center}
+.room-wipe-sheet h2{margin:8px 0;font-size:var(--fs-2);color:var(--brick)}
+.room-wipe-sheet p{margin:0 0 16px;font-size:19px}
+.room-wipe-btns{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
+.room-wipe-yes{background:var(--brick);color:var(--paper)}
+
+/* ---------- gentler versions ---------- */
+.room[data-q=flat] .room-tube-fx::after,.room[data-q=flat] .room-star{animation:none}
+@media (prefers-reduced-motion:reduce){
+  .room-scene,.room-view,.room-cal-sheet,.room-cal-land,.room-obj,.room-knob-cap,.room-switch i{transition:none}
+  .room-mote{display:none}
+  .room-star,.room-cord,.room-lamp svg,.room-tube-fx,.room-tube-fx::after,.room-snowing .room-tube-snow,.room-tvv[data-state=off] [data-room-power] .room-knob-cap,.room-nudge{animation:none}
+  .room-tc{animation:room-tc-out .01s 1.4s forwards}
+}
