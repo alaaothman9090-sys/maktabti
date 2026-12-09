@@ -29,14 +29,14 @@ function connected(cells) {
  * The shadow seen from one seat, as 3 rows of 3 cells (row 0 is the top of the drawing, column 0 the left).
  * top:   looking down, the front (z = 2) is the bottom row, x to the right.
  * front: looking from the front, y up, x to the right.
- * side:  looking from the right (+x), y up; the front (z = 2) is on the left.
+ * side:  looking from the left (−x, the side face you see in the drawing), y up; the front (z = 2) is on the right.
  */
 export function shadow(cells, view) {
   const g = Array.from({ length: N }, () => Array(N).fill(0));
   for (const [x, y, z] of cells) {
     if (view === 'top') g[z][x] = 1;
     else if (view === 'front') g[N - 1 - y][x] = 1;
-    else g[N - 1 - y][N - 1 - z] = 1;
+    else g[N - 1 - y][z] = 1;
   }
   return g;
 }
@@ -44,7 +44,7 @@ export const shadowKey = (cells, view) => shadow(cells, view).map(r => r.join(''
 /** The three shadows as 9-bit masks (fast, for the search). */
 function masks(cells) {
   let t = 0, f = 0, sd = 0;
-  for (const [x, y, z] of cells) { t |= 1 << (z * 3 + x); f |= 1 << ((2 - y) * 3 + x); sd |= 1 << ((2 - y) * 3 + (2 - z)); }
+  for (const [x, y, z] of cells) { t |= 1 << (z * 3 + x); f |= 1 << ((2 - y) * 3 + x); sd |= 1 << ((2 - y) * 3 + z); }
   return [t, f, sd];
 }
 const sig = cells => { const [t, f, sd] = masks(cells); return t | (f << 9) | (sd << 18); };
@@ -206,11 +206,11 @@ const f2 = n => (Math.round(n * 100) / 100).toString();
  * colours come from css/cafe.css (and match the colour of each seat's shadow card).
  * opts: yaw, pitch, floor (draw the 3×3 floor), label (aria-label).
  */
-export function drawShape(cells, { yaw = ISO.yaw, pitch = ISO.pitch, floor = true, label = '', size = 3.3 } = {}) {
+export function drawShape(cells, { yaw = ISO.yaw, pitch = ISO.pitch, floor = true, label = '', frame = null } = {}) {
   const P = projector(yaw, pitch);
   const o = (N) / 2; // centre the grid on the origin
   const at = (x, y, z) => P(x - o, y - o, z - o);
-  const eye = P(0, 0, 0);
+
   const set = new Set(cells.map(key));
   // which faces point at the eye: rotate the normal and look at its depth component
   const facing = FACES.map(f => { const a = P(0, 0, 0), b = P(...f.n); return b[2] - a[2] > 1e-6; });
@@ -227,7 +227,6 @@ export function drawShape(cells, { yaw = ISO.yaw, pitch = ISO.pitch, floor = tru
     const m = at(N / 2, 0, N), m2 = at(N / 2, 0, N + 0.45);
     parts.push(`<path class="cafe-floor-mark" d="M${f2(m[0])} ${f2(m[1])}L${f2(m2[0])} ${f2(m2[1])}"/>`);
   }
-  void eye;
   const order = cells.map(c => ({ c, d: at(c[0] + 0.5, c[1] + 0.5, c[2] + 0.5)[2] })).sort((a, b) => a.d - b.d);
   for (const { c: [x, y, z] } of order) {
     FACES.forEach((f, i) => {
@@ -236,8 +235,21 @@ export function drawShape(cells, { yaw = ISO.yaw, pitch = ISO.pitch, floor = tru
       parts.push(`<path class="cafe-f-${f.k}" d="M${pts.map(p => `${f2(p[0])} ${f2(p[1])}`).join('L')}Z"/>`);
     });
   }
-  const s = size;
-  return `<svg class="cafe-iso" viewBox="${-s} ${-s} ${2 * s} ${2 * s}" ${label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"'}><g stroke-linejoin="round">${parts.join('')}</g></svg>`;
+  // framing: 'grid' = the whole 3×3×3 box (every option framed the same), 'fit' = just the cubes,
+  // 'spin' = a circle that holds the box at any turn (no jumping while it rotates)
+  frame ||= yaw !== ISO.yaw ? 'spin' : floor ? 'grid' : 'fit';
+  let box;
+  if (frame === 'spin') { const r = Math.sqrt(3) * o + 0.12; box = [-r, -r, 2 * r, 2 * r]; }
+  else {
+    const pts = [];
+    const src = frame === 'grid' ? [[0, 0, 0, N]] : cells.map(c => [...c, 1]);
+    for (const [x, y, z, n] of src) for (const [a, b, c] of CORNERS) pts.push(at(x + a * n, y + b * n, z + c * n));
+    if (frame === 'grid') pts.push(at(N / 2, 0, N + 0.45));
+    const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]), pad = 0.12;
+    const x0 = Math.min(...xs) - pad, y0 = Math.min(...ys) - pad;
+    box = [x0, y0, Math.max(...xs) + pad - x0, Math.max(...ys) + pad - y0];
+  }
+  return `<svg class="cafe-iso" viewBox="${box.map(f2).join(' ')}" ${label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"'}><g stroke-linejoin="round">${parts.join('')}</g></svg>`;
 }
 
 /** A 3×3 shadow drawn as squares on graph paper. */

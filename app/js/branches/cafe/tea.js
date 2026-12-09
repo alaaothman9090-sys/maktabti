@@ -33,7 +33,7 @@ export function teaSetup(host, { ctx, clock }) {
     <form class="cafe-join paper" data-act="join-form">
       <label class="cafe-label" for="cafe-tea-code">معاك كود من صاحبك؟</label>
       <div class="cafe-join-row">
-        <input id="cafe-tea-code" class="cafe-codein" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="٠٠٠٠" aria-label="كود القعدة (٤ أرقام)">
+        <input id="cafe-tea-code" class="cafe-codein" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="مثلاً ٤٨٢٧" aria-label="كود القعدة (٤ أرقام)">
         <button class="btn dark" type="submit" data-act="join">ادخل</button>
       </div>
     </form>`;
@@ -213,6 +213,7 @@ export function teaSession(host, { ctx, clock, fake }, code) {
     const after = Math.max(0, Math.round((T.lostAt - Math.max(T.start, T.armedAt)) / 60_000));
     return `<div class="cafe-lost">
         <section class="cafe-verdict paper edge" role="alert">
+          <div class="cafe-card-glass cafe-cold">${bigGlass({ fill: .1 + .82 * Math.max(0, Math.min(1, (T.lostAt - T.start) / (T.end - T.start))), brew: .5, steam: false })}</div>
           <span class="cafe-bigstamp is-lose">إنت اللي هتدفع الشاي ☕</span>
           <p>رفعت الموبايل الساعة <b>${esc(clockTime(T.lostAt))}</b>، ${after ? `بعد ${esc(mins(after))} من البداية` : 'أول ما القعدة بدأت'}.</p>
         </section>

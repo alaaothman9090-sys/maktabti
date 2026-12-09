@@ -5,7 +5,7 @@ import { cafeScene, teaGlass } from './art.js';
 import { drawShape } from './shape.js';
 import { head, mins } from './bits.js';
 
-const MENU = [['شاي', 'قرشين'], ['قهوة مظبوط', '٣ قروش'], ['ينسون', 'قرشين'], ['سحلب', '٥ قروش'], ['كركديه', '٣ قروش']];
+const MENU = [['شاي', 'قرشين'], ['قهوة', '٣ قروش'], ['ينسون', 'قرشين'], ['سحلب', '٥ قروش']];
 
 export function tableView(host, { ctx }) {
   const today = ctx.memories.minutesOn();
@@ -26,7 +26,7 @@ export function tableView(host, { ctx }) {
         <small>كلّه يقلب موبايله على وشّه في نفس الدقيقة، واللي يرفعه الأول يعزم القعدة.</small></span>
         <span class="cafe-game-go" aria-hidden="true">←</span></a>
       <a class="cafe-game cafe-game-2" href="#/cafe/puzzle" data-game="puzzle">
-        <span class="cafe-game-ico">${drawShape([[0, 0, 0], [1, 0, 0], [1, 1, 0], [1, 0, 1]], { floor: false, size: 2.2 })}</span>
+        <span class="cafe-game-ico">${drawShape([[0, 0, 0], [1, 0, 0], [1, 1, 0], [1, 0, 1]], { floor: false })}</span>
         <span class="cafe-game-txt"><b>فزورة اللمّة</b>
         <small>شكل واحد، وكل موبايل شايف ضِلّه من ناحية. مش هتتحل غير لما تتكلموا مع بعض.</small></span>
         <span class="cafe-game-go" aria-hidden="true">←</span></a>

@@ -39,7 +39,7 @@ export function teaGlass(x, y, { h = 40, top = 12, bottom = 9, fill = 0.82, brew
   if (spoon) s += `<path d="M${x + 2} ${r1(lv + 4)}L${x + top + 5} ${yt - 9}" ${S('var(--paper-edge)', 1.8, ';stroke-linecap:round')}/><path d="M${x + 2} ${r1(lv + 4)}L${x + top + 5} ${yt - 9}" ${S('rgba(255,255,255,.5)', .6)}/>`;
   if (steam) {
     const k = h / 40;
-    s += `<g class="cafe-steam" ${S('rgba(255,248,230,.75)', 2.2 * k, ';stroke-linecap:round')}>
+    s += `<g class="cafe-steam" ${S('rgba(255,248,230,.8)', 3 * k, ';stroke-linecap:round')}>
       <path d="M${x - 4 * k} ${yt - 5}c${-6 * k} ${-7 * k} ${6 * k} ${-12 * k} 0 ${-20 * k}c${-5 * k} ${-6 * k} ${4 * k} ${-11 * k} 0 ${-17 * k}"/>
       <path d="M${x + 4 * k} ${yt - 8}c${6 * k} ${-6 * k} ${-5 * k} ${-11 * k} 0 ${-18 * k}c${5 * k} ${-6 * k} ${-4 * k} ${-10 * k} ${1 * k} ${-15 * k}"/></g>`;
   }
