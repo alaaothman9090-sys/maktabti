@@ -1,5 +1,8 @@
 # Codex task 02 — Egyptian folk proverbs for the wall calendar (النتيجة)
 
+> **Status: done by Claude Code on 2026-12-09 (commit 7b3a3ab); do not paste this task.** The owner asked to finish
+> everything inside the session, so the coordinator took the Codex queue over.
+
 **Branch:** `codex/folk-sayings` · **Open a PR from branch `codex/folk-sayings` into `main`.** Estimated size: 1–1.5 h.
 
 ## Context
