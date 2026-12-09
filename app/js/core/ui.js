@@ -6,7 +6,9 @@ export function toast(text, ms = 2600) {
   toastEl?.remove(); clearTimeout(toastTimer);
   toastEl = h(`<div class="toast paper" role="status">${esc(text)}</div>`);
   document.body.append(toastEl);
-  toastTimer = setTimeout(() => { toastEl?.classList.add('out'); setTimeout(() => toastEl?.remove(), 400); }, ms);
+  // fade out this toast only: a newer one shown during the fade must not be removed with it
+  const mine = toastEl;
+  toastTimer = setTimeout(() => { mine.classList.add('out'); setTimeout(() => { mine.remove(); if (toastEl === mine) toastEl = null; }, 400); }, ms);
 }
 
 /** Open a bottom sheet. content: HTML string (already escaped) or a Node. Returns { el, close }. */
