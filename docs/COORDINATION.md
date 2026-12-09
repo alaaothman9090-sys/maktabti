@@ -22,7 +22,7 @@ Read this after `docs/PROGRESS.md` when a session restarts. Tasks are defined in
 | Z-22 kiosk «كشك الجرايد» | coordinator | done | commit c2cc7da |
 | Z-12 alley polish | coordinator | done, shipped | 68a99d3 (soon boards, lit signs, your pots), 8f23842 (sound) |
 | Z-16 roof «السطوح» | Claude subagent | done, shipped | commit 58ddb77; 42 tests pass on the shipped tree; `app/js/branches/roof/**`, `app/css/roof.css`, `tests/roof.spec.js` |
-| Z-17 post «البوستة» | Claude subagent | building | `app/js/branches/post/**`, `app/css/post.css`, `tests/post.spec.js` |
+| Z-17 post «البوستة» | Claude subagent | done, shipped | commit e2ac5e0; navigator.share untested on a real phone; `app/js/branches/post/**`, `app/css/post.css`, `tests/post.spec.js` |
 | Z-07 garden | Codex | waiting for the owner to paste `docs/codex/01-garden.md` | |
 | Z-08 folk proverbs | Codex | queued (`02-folk-sayings.md`) | paste after 01 |
 | Z-09 QR | Codex | queued (`03-qr-encoder.md`) | paste after 02 |

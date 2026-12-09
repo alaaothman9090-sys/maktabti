@@ -220,7 +220,7 @@
   font:13px/1.4 var(--f-ui);color:var(--ink);resize:none;word-break:break-all}
 
 /* ---------- receiving ---------- */
-.post-arrive{display:flex;flex-direction:column;align-items:center;gap:16px;padding-top:30px}
+.post-arrive{display:flex;flex-direction:column;align-items:center;gap:16px;padding-top:clamp(40px,15vh,130px)} /* room for the open flap and the rising letter */
 .post-info{width:100%;display:flex;justify-content:center}
 .post-letter-slot{width:100%}
 .post-wait{width:100%;max-width:460px;padding:18px 16px;text-align:center}

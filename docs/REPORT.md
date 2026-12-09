@@ -12,11 +12,12 @@
 | القهوة | face-down tea game synced by clock + 4-digit code (no server), shared cube-shadow puzzle | 546f363 |
 | الورشة | 3D pottery wheel: calm drags shape, fast flicks collapse; kiln, glaze, shelf; your pots stand outside its door in the alley | 5eb36df |
 | السطوح | rooftop at the real time with the real moon; «اطلع بص» moon guide with compass and a dark screen; paper kite that lands after 2 minutes | 58ddb77 |
-| الجنينة, البوستة, بيت جدّو | a «قريّب» board and a closed shutter in the alley | — |
+| البوستة | slow letters: write, design a stamp, seal it, send it as a link that arrives now, tomorrow morning or in a week; a drawer for letters you keep | e2ac5e0 |
+| الجنينة, بيت جدّو | a «قريّب» board (and the garden's closed gate) in the alley | — |
 
 ## Numbers (facts, measured here)
 - App size: 79 files, 2,396 KB including fonts, three.js and gsap. Works offline after the first visit (own SW).
-- Tests: 42 Playwright tests pass on the exact tree that was pushed (smoke for every place + per-place specs).
+- Tests: 48 Playwright tests pass on the exact tree that was pushed (smoke for every place + per-place specs).
 - 3D budget: alley ~35k triangles per pass on `high`; workshop 18 draw calls and ~31.5k triangles.
 - Content: 93 stories, 5 novels, 7 bios ship; 118 items held for review (`app/packs/held.json`).
 - Measured on SwiftShader in a container, not on a phone. Real-phone speed is **not measured yet** (backlog Z-20).

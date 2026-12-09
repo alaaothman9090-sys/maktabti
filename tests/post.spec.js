@@ -65,7 +65,7 @@ test('write, get the link, open it on another phone: the same words arrive', asy
   await expect(share.locator('[data-post-privacy]')).toHaveText('اللي هيتبعت هو الجواب ده بس، ومفيش أي حاجة تانية عنك');
   await expect(a.page.locator('.post-env-mark')).toBeVisible();
   const link = await share.getAttribute('data-post-link');
-  expect(link).toMatch(/^http:\/\/127\.0\.0\.1:4173\/app\/#\/post\/open\/[A-Za-z0-9_-]+$/);
+  expect(link).toMatch(/^http:\/\/127\.0\.0\.1:\d+\/app\/#\/post\/open\/[A-Za-z0-9_-]+$/);
   // "copy" falls back to a selectable field when the clipboard is not allowed
   await a.page.locator('[data-act="share"]').click();
   await expect(a.page.locator('.post-linkbox textarea').or(a.page.locator('.toast'))).toBeVisible();
