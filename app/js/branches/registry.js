@@ -12,6 +12,6 @@ export const places = [
   { id: 'garden', name: 'الجنينة', blurb: 'تلات أصص زرع بيستنوك', tint: 'var(--place-garden)', module: './garden/index.js', status: 'soon' },
   { id: 'roof', name: 'السطوح', blurb: 'الحمام والسما والطيارة الورق', tint: 'var(--place-roof)', module: './roof/index.js', status: 'live' },
   { id: 'post', name: 'البوستة', blurb: 'جوابات بخط إيدك لحد بتحبه', tint: 'var(--place-post)', module: './post/index.js', status: 'live' },
-  { id: 'family', name: 'بيت جدّو', blurb: 'حكايات وألعاب للعيلة كلها', tint: 'var(--place-family)', module: './family/index.js', status: 'soon' },
+  { id: 'family', name: 'بيت جدّو', blurb: 'حكايات وألعاب للعيلة كلها', tint: 'var(--place-family)', module: './family/index.js', status: 'live' },
 ];
 export const byId = id => places.find(p => p.id === id);
