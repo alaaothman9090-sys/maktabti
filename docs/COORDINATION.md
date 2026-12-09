@@ -27,6 +27,8 @@ Read this after `docs/PROGRESS.md` when a session restarts. Tasks are defined in
 | Z-07 garden | Claude subagent (took over from Codex) | done, shipped | commit 0c1a126; 73 tests pass on the shipped tree |
 | Z-08 folk proverbs | coordinator (took over from Codex) | done, shipped | commit 7b3a3ab; Z-10 wired in the same commit |
 | Z-09 QR + Z-11 café join | Claude subagent (took over from Codex) | done, shipped | commit 10f2e2d; real phone camera untested |
+| Z-21 + Z-14 root switch | coordinator (owner approved) | done, shipped | commit c84bcf3; old app at `classic.html` |
+| Z-23 «مكتبة زمان» | two Claude writer subagents | wave 1 being written | `tools/data/shelf/z001–z016.json`; the coordinator owns the pack, wall and shelf code |
 
 ## Codex queue
 Empty. The three Codex tasks were done by Claude in this session at the owner's request (see the status note at the top

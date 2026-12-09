@@ -19,7 +19,7 @@ Code (coordinator or a subagent), **CX** = Codex (task file in `docs/codex/`, pa
 | Z-11 | Café join by QR | CC | `app/js/branches/cafe/**` | after Z-09; scanning opens `#/cafe/tea/<code>` · **done** (10f2e2d) |
 | Z-12 | Alley polish: ambient sound (Web Audio, off by default), pigeons land, signs light up for live places | CC | `app/js/branches/alley/**` | no frame drops on `low`; sound respects the drawer setting · **done** (68a99d3, 8f23842) |
 | Z-13 | Release novels n1 and n8: replace the one quoted verse/hadith line each with neutral wording, or the exact text from a verified dataset | OW decides, then CC | `tools/build_packs.py` | the novels ship; held.json shrinks |
-| Z-14 | Old root `sw.js` ignores `/app/` | OW approval, then CC | `sw.js` (old app) | the old worker never answers for `/maktabti/app/` |
+| Z-14 | Old root `sw.js` ignores `/app/` | OW approval, then CC | `sw.js` (old app) | the old worker never answers for `/maktabti/app/` · **done** (c84bcf3): it retires itself |
 | Z-15 | Engine fixes (Gutenberg mirror, no work files in git, Egypt life+50 check, cron chain) | OW approval, then CC | `engine/**`, `.github/workflows/engine.yml` | see AUDIT #5–#7, #14 |
 | Z-16 | «السطوح»: «اطلع بص» moon/sky guide | CC | `app/js/branches/roof/**` | done (58ddb77); compass untested on a real phone |
 | Z-17 | «البوستة»: letter with a stamp you design, opened from a link | CC | `app/js/branches/post/**` | done (e2ac5e0); only the letter itself goes in the link (#fragment) |
@@ -27,4 +27,5 @@ Code (coordinator or a subagent), **CX** = Codex (task file in `docs/codex/`, pa
 | Z-19 | «الزاوية»: prayer times on device + adhkar from a verified dataset with numbers and grades | OW picks the dataset, then CC | `app/js/branches/zawya/**`, `tools/` | only after a dataset is chosen (AUDIT #1, #15) |
 | Z-20 | Manual check on a real mid-range Android phone (fps, heat, battery) | OW | — | alley stays smooth on `low` for 2 minutes |
 | Z-22 | «كشك الجرايد»: daily newspaper from your memories, story of the day, proverb, classified ads linking places | CC | `app/js/branches/kiosk/**`, `app/css/kiosk.css` | one issue a day; news only from the device; links open places |
-| Z-21 | Switch the live root to «زمان» (redirect `/maktabti/` → `/maktabti/app/`) | OW approval, then CC | `index.html` (old app) | only after the owner says yes |
+| Z-21 | Switch the live root to «زمان» (redirect `/maktabti/` → `/maktabti/app/`) | OW approval, then CC | `index.html` (old app) | only after the owner says yes · **done** (c84bcf3), old app at `classic.html` |
+| Z-23 | «مكتبة زمان»: many retold public-domain classics in Egyptian Arabic, a shelf per kind | CC (writer subagents) | `tools/data/shelf/**`, `tools/build_packs.py`, `app/packs/novel*.json`, `app/js/branches/books/{data,wall}.js`, `app/css/books.css` | public domain only (published before 1930, author died before 1976, or folk); own words; no religious text; books spec passes |

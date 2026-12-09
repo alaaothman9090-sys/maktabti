@@ -3,9 +3,10 @@
 Brief: `docs/prompts/claude-code-reboot.md`. Coordination: `docs/COORDINATION.md` (from phase 4).
 
 ## Current phase
-**5 — Ship, done.** All ten places are live at `/maktabti/app/`. Final report: `docs/REPORT.md`. What remains needs the owner: the root switch (Z-21), engine fixes (Z-15), old root SW (Z-14), held content (Z-13, Z-19), a real-phone check (Z-20).
+**5 — Ship, done; now adding many books (Z-23).** All ten places are live and `/maktabti/` opens «زمان» (c84bcf3). Final report: `docs/REPORT.md`. What remains needs the owner: engine fixes (Z-15), held content (Z-13, Z-19), a real-phone check (Z-20).
 
 ## Done
+- 2026-12-09: the owner approved Z-21. `/maktabti/` now redirects to `/maktabti/app/` (keeping `?query` and `#/route`); the old app lives on at `/maktabti/classic.html`; the old cache-first root `sw.js` is now a kill switch that deletes its caches, unregisters and reloads open pages, so returning visitors land in «زمان» (Z-14). Checked with a copy of the old site on a local port: after the deploy the old worker is gone and only the `zaman-v1` cache remains. `tests/root.spec.js` (2 tests).
 - 2026-12-09: all ten places are live. Garden shipped (0c1a126), QR join in the café (10f2e2d), toast fix. Tour of every place on the shipped tree: no console errors. `docs/REPORT.md` updated.
 - 2026-12-09: the owner asked to finish the whole project in this session, so the coordinator took the Codex queue over. Folk proverbs shipped (7b3a3ab): 150 items in `tools/data/folk_sayings.json`, validated by `tools/check_folk_sayings.py` (also in the PR check), shown on the calendar and in the kiosk with their meaning. Garden and QR are being built by Claude subagents.
 - 2026-12-09: «بيت جدّو» shipped (98919b5): «شريط العيلة», a cassette deck to record elders' stories with 24 original questions; tapes stay in IndexedDB `zm-family` (wiped by «امسح كل حاجة», 0fab3d0). 56 tests pass on the shipped tree. Only the garden (Codex) is still closed.
@@ -22,14 +23,14 @@ Brief: `docs/prompts/claude-code-reboot.md`. Coordination: `docs/COORDINATION.md
 - Phase 1 audit → `docs/AUDIT.md` (15 ranked problems, evidence, labels, confidence, lens).
 
 ## Doing
-- Waiting for the owner's answers, one question at a time, starting with Z-21.
+- Z-23 «مكتبة زمان»: the owner asked for many more books. Claude subagents write retellings of public-domain classics in Egyptian Arabic (`tools/data/shelf/zNNN.json`, own words, 5–7 chapters each); `tools/build_packs.py` turns them into `app/packs/novel-zNNN.json`, and the book wall gets one shelf per kind (مغامرات، روايات عالمية، من تراثنا، حواديت، خيال علمي، ألغاز). Wave 1: z001–z016, two writers. Brief: scratchpad `writer-brief.md` (copied into the commit message of the shipping commit).
 
 ## Next
-- After the owner's answers: Z-21, Z-14, Z-15, Z-13/Z-19 as approved. Then the real-phone check (Z-20).
+- Ship wave 1, then waves 2 and 3 (z017–z048), two writers at a time.
+- Ask the owner about the engine fixes (Z-15), then Z-13/Z-19, then the real-phone check (Z-20).
 
 ## Blockers / decisions waiting on the owner
 - Engine fixes that need approval (audit #5, #7, #14): Gutenberg mirror, no work files in git, Egypt life+50 check.
-- Old root `sw.js` must stop serving stale files to new paths (audit #12): edit to old app needs approval.
 
 ## Notes for a fresh session
 - Usage limit: four parallel subagents with screenshot loops used the 5-hour limit in ~1.5 h. Run at most two at a time and cap screenshot rounds.

@@ -7,12 +7,15 @@ from pathlib import Path
 APP = Path(__file__).resolve().parent.parent / 'app'
 SKIP_NAMES = {'precache.json', 'sw.js', 'held.json'}
 SKIP_SUFFIX = {'.md', '.map'}
+# the retold classics («مكتبة زمان») are many: each downloads when it is first opened, then stays offline
+ON_DEMAND = ('packs/novel-z',)
 
 
 def build():
     files = sorted(
         p.relative_to(APP).as_posix() for p in APP.rglob('*')
         if p.is_file() and p.name not in SKIP_NAMES and p.suffix not in SKIP_SUFFIX and not p.name.startswith('.')
+        and not p.relative_to(APP).as_posix().startswith(ON_DEMAND)
     )
     digest = hashlib.sha256()
     for f in files:
