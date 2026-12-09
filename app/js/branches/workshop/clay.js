@@ -28,7 +28,7 @@ export const GLAZES = [
 ];
 export const BISQUE = { id: 'bisque', name: 'من غير طلا', css: 'var(--rose)', hex: '#cf8a5c' };
 export const glazeById = id => GLAZES.find(g => g.id === id) || BISQUE;
-export const WET = '#8f4b2d';
+export const WET = '#9a5434';
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 export const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
@@ -187,9 +187,9 @@ export function still(d) { const m = unpack({ ...d, o: d.o ?? 1, c: 1 }); if (m)
 /** Decorative shapes for the shelves: radius as a function of s, and a height. */
 export function preset(kind, k = 1) {
   const f = {
-    qulla: s => 0.035 + 0.075 * Math.exp(-((s - 0.38) / 0.24) ** 2) + 0.018 * smooth(0.82, 1, s),
+    qulla: s => 0.035 + 0.075 * Math.exp(-(((s - 0.38) / 0.24) ** 2)) + 0.018 * smooth(0.82, 1, s),
     bowl: s => 0.06 + 0.1 * Math.sqrt(s),
-    vase: s => 0.04 + 0.045 * Math.exp(-((s - 0.25) / 0.2) ** 2) + 0.02 * smooth(0.7, 1, s),
+    vase: s => 0.04 + 0.045 * Math.exp(-(((s - 0.25) / 0.2) ** 2)) + 0.02 * smooth(0.7, 1, s),
     jar: s => 0.07 + 0.035 * Math.sin(Math.min(s, 0.8) / 0.8 * Math.PI) - 0.025 * smooth(0.8, 0.95, s),
   }[kind];
   const H = { qulla: 0.24, bowl: 0.08, vase: 0.2, jar: 0.17 }[kind];

@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/BufferGeometryUtils.js';
 import { RoundedBoxGeometry } from 'three/addons/RoundedBoxGeometry.js';
 import * as C from './clay.js';
+import { store } from '../../core/store.js';
 
 export const HEAD_Y = 0.86;
 const WIN = { x0: -1.0, x1: -0.3, y0: 1.4, y1: 2.26, z: -2.3, d: 0.2 };
@@ -17,9 +18,9 @@ const KILN = { x: -1.15, z: -0.72, ry: 0.5, r: 0.5 };
 const TABLE = { x: -1.15, z: 0.78, ry: Math.PI / 2 };
 const VIEWS = {
   intro: { pos: [0.75, 1.95, 3.0], look: [0, 1.12, -0.4], hfov: 40 },
-  wheel: { pos: [0.2, 1.5, 1.62], look: [0, 1.09, 0], hfov: 30 },
-  kiln: { pos: [-0.16, 1.16, 1.18], look: [-1.08, 0.5, -0.6], hfov: 42 },
-  glaze: { pos: [-0.2, 1.36, 1.3], look: [-1.12, 0.64, 0.76], hfov: 40 },
+  wheel: { pos: [0.12, 1.36, 1.1], look: [0, 1.04, 0], hfov: 28 },
+  kiln: { pos: [-0.72, 1.12, 0.95], look: [-1.1, 0.5, -0.66], hfov: 42 },
+  glaze: { pos: [-0.3, 1.42, 1.12], look: [-1.25, 0.8, 0.78], hfov: 34 },
   shelf: { pos: [0.78, 1.3, 0.1], look: [0.78, 1.2, -2.2], hfov: 36 },
 };
 const PAL = {
@@ -32,7 +33,9 @@ export function build3D(ctx) {
   const st = kit.stage({ fov: 50, near: 0.05, far: 40 });
   const { scene, camera, renderer } = st;
   const hi = st.quality === 'high';
-  const night = ctx.util.timeOfDay() === 'night';
+  // the alley's chosen time of day wins (and ?time= for checking); otherwise the real clock
+  const tod = new URLSearchParams(location.search).get('time') || store.get('alley:time') || ctx.util.timeOfDay();
+  const night = tod === 'night';
   const rnd = ctx.util.seeded('workshop-v1');
   const reduced = ctx.reduced;
   const offs = [];
@@ -44,18 +47,18 @@ export function build3D(ctx) {
   const sunDir = FOCUS.clone().sub(winC).normalize();
   L.sun.position.copy(FOCUS).addScaledVector(sunDir, -11);
   L.sun.target.position.copy(FOCUS);
-  L.sun.color.set(night ? '#8ea6ff' : '#ffb067'); L.sun.intensity = night ? 0.7 : 3.4;
+  L.sun.color.set(night ? '#8ea6ff' : '#ffb067'); L.sun.intensity = night ? 0.7 : 3.8;
   L.sun.shadow.bias = -0.0006; L.sun.shadow.normalBias = 0.02;
-  L.hemi.color.set(night ? '#6c74b0' : '#ffd6a6'); L.hemi.groundColor.set(night ? '#241a2a' : '#5e3b26'); L.hemi.intensity = night ? 0.35 : 0.5;
+  L.hemi.color.set(night ? '#6c74b0' : '#e9c9b0'); L.hemi.groundColor.set(night ? '#241a2a' : '#4a2c26'); L.hemi.intensity = night ? 0.35 : 0.32;
   renderer.toneMappingExposure = night ? 1.05 : 1.0;
-  const fill = new THREE.PointLight(night ? '#ffb064' : '#ffc890', night ? 3.2 : 3.4, 7, 2);
+  const fill = new THREE.PointLight(night ? '#ffb064' : '#ffc89a', night ? 3.2 : 1.5, 7, 2);
   fill.position.set(night ? -0.55 : 0.9, night ? 1.6 : 2.0, night ? -2.05 : 1.7);
   scene.add(fill);
   const bounce = new THREE.SpotLight('#ffb070', night ? 2 : 7, 0, 0.55, 1, 2);
   bounce.position.set(-0.3, 2.7, 0.4); bounce.target.position.set(SHELF.x, 1.2, SHELF.z); scene.add(bounce, bounce.target);
   // soft image-based light: a tiny warm room with a bright window, pre-filtered once
   const env = makeEnv(renderer, night);
-  scene.environment = env.texture; scene.environmentIntensity = night ? 0.35 : 0.55;
+  scene.environment = env.texture; scene.environmentIntensity = night ? 0.35 : 0.42;
 
   // ---------- textures ----------
   const woodTex = st.tex((g, w, h) => {
@@ -116,12 +119,12 @@ export function build3D(ctx) {
   }, 256, 256);
   const clayMap = st.tex((g, w, h) => {
     g.fillStyle = '#f4f0ec'; g.fillRect(0, 0, w, h);
-    for (let i = 0; i < 70; i++) { const x = rnd() * w; g.fillStyle = `rgba(${rnd() < 0.5 ? '255,255,255' : '90,50,30'},${0.04 + rnd() * 0.08})`; g.fillRect(x, rnd() * h * 0.3, 1 + rnd() * 4, h * (0.3 + rnd() * 0.7)); }
-    for (let i = 0; i < 600; i++) { g.fillStyle = `rgba(80,40,20,${rnd() * 0.1})`; g.fillRect(rnd() * w, rnd() * h, 2, 2); }
+    for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(${rnd() < 0.5 ? '255,250,240' : '80,40,20'},${rnd() * 0.06})`; g.beginPath(); g.arc(rnd() * w, rnd() * h, 1 + rnd() * 5, 0, 7); g.fill(); }
+    for (let i = 0; i < 18; i++) { g.fillStyle = 'rgba(90,45,25,.05)'; g.fillRect(0, rnd() * h, w, 1 + rnd() * 3); }
   }, 256);
   clayMap.wrapS = clayMap.wrapT = THREE.RepeatWrapping;
   const ringBump = st.tex((g, w, h) => {
-    for (let y = 0; y < h; y++) { const v = 128 + 70 * Math.sin(y / h * Math.PI * 2 * 30 + Math.sin(y * 0.05) * 0.8) + (rnd() - 0.5) * 30; g.fillStyle = `rgb(${v | 0},${v | 0},${v | 0})`; g.fillRect(0, y, w, 1); }
+    for (let y = 0; y < h; y++) { const v = 128 + 38 * Math.sin(y / h * Math.PI * 2 * 46 + Math.sin(y * 0.05) * 0.8) + (rnd() - 0.5) * 16; g.fillStyle = `rgb(${v | 0},${v | 0},${v | 0})`; g.fillRect(0, y, w, 1); }
     for (let i = 0; i < 300; i++) { g.fillStyle = `rgba(${rnd() < 0.5 ? 0 : 255},0,0,.08)`; g.fillRect(rnd() * w, rnd() * h, 3, 1); }
   }, 64, 512);
   ringBump.colorSpace = THREE.NoColorSpace; ringBump.wrapS = ringBump.wrapT = THREE.RepeatWrapping;
@@ -215,10 +218,10 @@ export function build3D(ctx) {
 
   // ---------- the kick wheel ----------
   // splash pan of old mud, its floor wet with slip
-  const pan = [[0.05, 0.735], [0.3, 0.735], [0.33, 0.78], [0.345, 0.88], [0.34, 0.905], [0.322, 0.905], [0.316, 0.86], [0.298, 0.79], [0.28, 0.768], [0.05, 0.768]].map(([x, y]) => new THREE.Vector2(x, y));
-  B.add(geo(new THREE.LatheGeometry(pan, hi ? 48 : 32)), MAT.matte, '#9a6a48');
-  B.add(geo(new THREE.RingGeometry(0.05, 0.29, 40, 1)), MAT.gloss, PAL.wet, { at: [0, 0.771, 0], rot: [-Math.PI / 2, 0, 0] });
-  B.add(box(1.24, 0.05, 0.84, 0.012), MAT.wood, PAL.wood, { at: [0, 0.71, 0] });
+  const pan = [[0.05, 0.735], [0.27, 0.735], [0.295, 0.76], [0.31, 0.815], [0.305, 0.83], [0.29, 0.83], [0.285, 0.805], [0.27, 0.775], [0.255, 0.762], [0.05, 0.762]].map(([x, y]) => new THREE.Vector2(x, y));
+  B.add(geo(new THREE.LatheGeometry(pan, hi ? 48 : 32)), MAT.matte, '#6e4a34');
+  B.add(geo(new THREE.RingGeometry(0.05, 0.26, 40, 1)), MAT.matte, '#3e2216', { at: [0, 0.765, 0], rot: [-Math.PI / 2, 0, 0] });
+  B.add(box(1.24, 0.05, 0.84, 0.012), MAT.wood, PAL.woodD, { at: [0, 0.71, 0] });
   for (const [x, z] of [[-0.58, -0.38], [0.58, -0.38], [-0.58, 0.38], [0.58, 0.38]]) B.add(box(0.06, 0.69, 0.06, 0.01), MAT.wood, PAL.woodD, { at: [x, 0.345, z] });
   for (const z of [-0.38, 0.38]) B.add(box(1.16, 0.05, 0.05, 0.01), MAT.wood, PAL.woodD, { at: [0, 0.28, z] });
   B.add(cyl(0.025, 0.025, 0.7, 10), MAT.matte, '#3a3230', { at: [0, 0.47, 0] });
@@ -262,12 +265,12 @@ export function build3D(ctx) {
   B.add(box(1.1, 0.05, 0.52, 0.012), MAT.wood, PAL.wood, { at: [0, 0.48, 0] }, tb);
   for (const [x, z] of [[-0.5, -0.2], [0.5, -0.2], [-0.5, 0.2], [0.5, 0.2]]) B.add(box(0.05, 0.46, 0.05, 0.01), MAT.wood, PAL.woodD, { at: [x, 0.23, z] }, tb);
   const basinPts = [[0.02, 0.505], [0.16, 0.505], [0.2, 0.56], [0.215, 0.7], [0.212, 0.775], [0.196, 0.775], [0.195, 0.7], [0.18, 0.56], [0.02, 0.53]].map(([x, y]) => new THREE.Vector2(x, y));
-  const basinAt = new THREE.Vector3(-0.08, 0, 0).applyMatrix4(tb);
+  const basinAt = new THREE.Vector3(0, 0, -0.1).applyMatrix4(tb);
   B.add(geo(new THREE.LatheGeometry(basinPts, 28)), MAT.matte, '#b07450', { at: [basinAt.x, 0, basinAt.z] });
   const liquid = new THREE.Mesh(geo(new THREE.CircleGeometry(0.197, 28)), new THREE.MeshStandardMaterial({ color: '#efe3c6', roughness: 0.2 }));
   liquid.rotation.x = -Math.PI / 2; liquid.position.set(basinAt.x, 0.75, basinAt.z); liquid.receiveShadow = true; scene.add(liquid);
   const jars = C.GLAZES.map((gz, i) => {
-    const p = new THREE.Vector3(0.18, 0.505, -0.42 + i * 0.14).applyMatrix4(tb);
+    const p = new THREE.Vector3(-0.42 + i * 0.14, 0.505, 0.18).applyMatrix4(tb);
     B.add(cyl(0.032, 0.027, 0.075, 12), MAT.matte, '#b87c55', { at: [p.x, 0.505 + 0.0375, p.z] });
     B.add(geo(new THREE.CircleGeometry(0.026, 12)), MAT.gloss, gz.hex, { at: [p.x, 0.505 + 0.0755, p.z], rot: [-Math.PI / 2, 0, 0] });
     return p.setY(0.6);
@@ -283,9 +286,9 @@ export function build3D(ctx) {
 
   // ---------- moving parts: wheel head, clay, flywheel ----------
   const spinner = new THREE.Group(); spinner.position.set(0, HEAD_Y, 0); scene.add(spinner);
-  const head = new THREE.Mesh(tint(new THREE.CylinderGeometry(0.2, 0.19, 0.04, 48), '#8b5a3a'), MAT.wood);
+  const head = new THREE.Mesh(tint(new THREE.CylinderGeometry(0.2, 0.19, 0.04, 48), '#4f3324'), MAT.matte);
   head.position.y = -0.02; head.castShadow = head.receiveShadow = true; spinner.add(head);
-  const slip = new THREE.Mesh(tint(new THREE.RingGeometry(0.02, 0.185, 40), '#6a3720'), MAT.gloss);
+  const slip = new THREE.Mesh(tint(new THREE.RingGeometry(0.02, 0.185, 40), '#5a2e1a'), MAT.matte);
   slip.rotation.x = -Math.PI / 2; slip.position.y = 0.001; slip.receiveShadow = true; spinner.add(slip);
   const fly = new THREE.Mesh(tint(new THREE.CylinderGeometry(0.36, 0.36, 0.07, 40), '#93623f'), MAT.wood);
   fly.position.y = 0.13; fly.castShadow = fly.receiveShadow = true; scene.add(fly);
@@ -293,8 +296,8 @@ export function build3D(ctx) {
   st.blob(1.2, 1.2, { at: [KILN.x, 0.008, KILN.z], opacity: 0.4 });
 
   const clayMat = hi
-    ? new THREE.MeshPhysicalMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.42, clearcoat: 0.55, clearcoatRoughness: 0.3, map: clayMap, bumpMap: ringBump, bumpScale: 0.9, emissive: '#ff4a10', emissiveIntensity: 0 })
-    : new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.4, map: clayMap, bumpMap: ringBump, bumpScale: 0.9, emissive: '#ff4a10', emissiveIntensity: 0 });
+    ? new THREE.MeshPhysicalMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.38, clearcoat: 0.85, clearcoatRoughness: 0.22, envMapIntensity: 1.5, map: clayMap, bumpMap: ringBump, bumpScale: 0.3, emissive: '#ff4a10', emissiveIntensity: 0 })
+    : new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.34, envMapIntensity: 1.5, map: clayMap, bumpMap: ringBump, bumpScale: 0.3, emissive: '#ff4a10', emissiveIntensity: 0 });
   const lat = lathe(C.SEG_HI, hi ? 64 : 44);
   const clay = new THREE.Mesh(lat.geo, clayMat);
   clay.castShadow = true; clay.receiveShadow = true; spinner.add(clay);
@@ -312,7 +315,7 @@ export function build3D(ctx) {
   let touch = null;
 
   // ---------- sunbeam: soft crossed planes along the light, and dust that only shows inside it ----------
-  const beam = beamMesh(winC.clone().setZ(WIN.z + 0.02), sunDir, ww * 0.95, wh * 0.95, 3.6, night ? '#8fa6ff' : '#ffc988', night ? 0.18 : 0.5);
+  const beam = beamMesh(winC.clone().setZ(WIN.z + 0.02), sunDir, Math.min(ww, wh) * 0.5, 3.4, night ? '#8fa6ff' : '#ffc27a', night ? 0.35 : 1.25);
   scene.add(beam);
   const dust = dustPoints(winC.clone().setZ(WIN.z + 0.02), sunDir, Math.min(ww, wh) * 0.52, 3.4, hi ? 280 : 120, night ? '#c8d2ff' : '#ffe6b8', rnd);
   scene.add(dust);
@@ -334,9 +337,10 @@ export function build3D(ctx) {
   const slotPos = i => { const row = SHELF.rows[Math.floor(i / SHELF.cols.length)], col = SHELF.cols[i % SHELF.cols.length]; return new THREE.Vector3(SHELF.x + col, SHELF.ys[row], SHELF.z + 0.01); };
   const shelfScale = m => Math.min(0.66, 0.34 / C.topY(m), 0.13 / C.maxR(m));
 
+  const v3 = new THREE.Vector3();
   // ---------- camera ----------
   const cam = { pos: new THREE.Vector3(...VIEWS.intro.pos), look: new THREE.Vector3(...VIEWS.intro.look), hfov: VIEWS.intro.hfov };
-  let view = 'intro';
+  let view = 'intro', camBusy = 0;
   const fit = () => {
     const a = innerWidth / innerHeight;
     const v = 2 * Math.atan(Math.tan(cam.hfov * Math.PI / 360) / a) * 180 / Math.PI;
@@ -356,11 +360,18 @@ export function build3D(ctx) {
     tweens.add({ t0: performance.now(), dur: dur * 1000, fn, ease, res });
   });
   const wait = ms => new Promise(r => { const t = setTimeout(r, reduced ? Math.min(ms, 150) : ms); offs.push(() => clearTimeout(t)); });
+  function wheelView() {
+    const top = model ? C.topY(model) : 0.2, w = model ? C.maxR(model) : 0.15, b = VIEWS.wheel;
+    const d = 1 + Math.max(0, top - 0.22) * 1.25 + Math.max(0, w - 0.16) * 1.6, look = new THREE.Vector3(b.look[0], HEAD_Y + 0.09 + top * 0.42, b.look[2]);
+    const dir = new THREE.Vector3(...b.pos).sub(new THREE.Vector3(...b.look));
+    return { pos: look.clone().addScaledVector(dir, d).toArray(), look: look.toArray(), hfov: b.hfov };
+  }
   function moveCam(name, dur = 1.4) {
-    const v = VIEWS[name]; view = name;
+    const v = name === 'wheel' ? wheelView() : VIEWS[name]; view = name;
     const p0 = cam.pos.clone(), l0 = cam.look.clone(), f0 = cam.hfov, p1 = new THREE.Vector3(...v.pos), l1 = new THREE.Vector3(...v.look);
     if (dur === 0) { cam.pos.copy(p1); cam.look.copy(l1); cam.hfov = v.hfov; place(); return Promise.resolve(); }
-    return tween(dur, t => { cam.pos.lerpVectors(p0, p1, t); cam.look.lerpVectors(l0, l1, t); cam.hfov = f0 + (v.hfov - f0) * t; place(); });
+    camBusy++;
+    return tween(dur, t => { cam.pos.lerpVectors(p0, p1, t); cam.look.lerpVectors(l0, l1, t); cam.hfov = f0 + (v.hfov - f0) * t; place(); }).then(() => { camBusy--; });
   }
 
   // the pot leaves the wheel inside a carrier group
@@ -381,7 +392,11 @@ export function build3D(ctx) {
     spinner.rotation.y += spinV * dt;
     fly.rotation.y = spinner.rotation.y;
     if (clay.parent === carrier) clay.rotation.y += 0.5 * dt;
-    if (view === 'wheel' && !tweens.size) { camera.position.set(cam.pos.x + Math.sin(t * 0.23) * 0.01, cam.pos.y + Math.sin(t * 0.31) * 0.006, cam.pos.z); camera.lookAt(cam.look); }
+    if (view === 'wheel' && !camBusy) {
+      const v = wheelView(), k = 1 - Math.exp(-dt * 1.5);
+      cam.pos.lerp(v3.fromArray(v.pos), k); cam.look.lerp(v3.fromArray(v.look), k);
+      camera.position.set(cam.pos.x + Math.sin(t * 0.23) * 0.008, cam.pos.y + Math.sin(t * 0.31) * 0.005, cam.pos.z); camera.lookAt(cam.look);
+    }
     beam.material.uniforms.uTime.value = t;
     dust.material.uniforms.uTime.value = t;
     // fire
@@ -404,7 +419,6 @@ export function build3D(ctx) {
   }
 
   // ---------- public view API (shared with the 2D fallback) ----------
-  const v3 = new THREE.Vector3();
   const toScreen = (x, y, z) => { v3.set(x, y, z).project(camera); return [(v3.x + 1) / 2 * innerWidth, (1 - v3.y) / 2 * innerHeight]; };
   const api = {
     kind: '3d',
@@ -419,10 +433,11 @@ export function build3D(ctx) {
       const ppu = Math.max(80, Math.abs(px - axm) * 10);
       return { s: Math.min(1, Math.max(0, (yb - y) / Math.max(20, yb - yt))), dx: x - ax, ppu };
     },
+    anchor() { const H = model ? C.topY(model) : 0.25, [x, bottom] = toScreen(0, HEAD_Y, 0), [, top] = toScreen(0, HEAD_Y + H, 0); return { x, bottom, top }; },
     setModel(m) { model = m; clay.visible = !!m; if (m) { m.dirty = true; } },
     resetSurface() {
       surf.top.set(C.WET); surf.foot.set(C.WET); surf.footY = -1;
-      clayMat.map = clayMap; clayMat.roughness = hi ? 0.42 : 0.4; if (clayMat.clearcoat != null) clayMat.clearcoat = 0.55; clayMat.bumpScale = 0.9; clayMat.emissiveIntensity = 0;
+      clayMat.map = clayMap; clayMat.roughness = hi ? 0.38 : 0.34; if (clayMat.clearcoat != null) clayMat.clearcoat = 0.85; clayMat.bumpScale = 0.3; clayMat.emissiveIntensity = 0;
       if (clay.parent !== spinner) { spinner.add(clay); clay.position.set(0, 0, 0); clay.rotation.set(0, 0, 0); clay.scale.setScalar(1); }
       carrier.position.set(0, 0, 0); carrier.rotation.set(0, 0, 0); carrier.scale.setScalar(1);
     },
@@ -462,10 +477,10 @@ export function build3D(ctx) {
       await tween(2.2, t => {
         fire = 1; clayMat.emissiveIntensity = Math.sin(t * Math.PI) * 1.4;
         surf.top.lerpColors(wet, bis, t); surf.foot.copy(surf.top);
-        clayMat.roughness = 0.42 + 0.48 * t; if (clayMat.clearcoat != null) clayMat.clearcoat = 0.55 * (1 - t);
+        clayMat.roughness = 0.38 + 0.52 * t; if (clayMat.clearcoat != null) clayMat.clearcoat = 0.85 * (1 - t);
         model.dirty = true; api.render(model);
       }, t => t);
-      clayMat.map = clayMap; clayMat.bumpScale = 0.5;
+      clayMat.map = clayMap; clayMat.bumpScale = 0.18;
       sound?.kiln(0);
       await tween(0.9, t => { fire = 1 - t; });
       fire = 0;
@@ -519,7 +534,8 @@ export function build3D(ctx) {
       focusMesh = new THREE.Mesh(potGeometry(m, C.SEG_HI, 48, glazeColors(item.pot)), shelfMat);
       focusMesh.castShadow = true;
       const ks = shelfScale(m), kf = Math.min(1.25, 0.36 / C.topY(m), 0.2 / C.maxR(m));
-      const p0 = slotPos(i), p1 = camera.position.clone().add(new THREE.Vector3(0, -0.12 - C.topY(m) * kf / 2, -0.95));
+      const cp = new THREE.Vector3(...VIEWS.shelf.pos), dir = new THREE.Vector3(...VIEWS.shelf.look).sub(cp).normalize();
+      const p0 = slotPos(i), p1 = cp.addScaledVector(dir, 0.95).add(new THREE.Vector3(0, -0.1 - C.topY(m) * kf / 2, 0));
       focusMesh.position.copy(p0); focusMesh.scale.setScalar(ks); scene.add(focusMesh);
       tween(0.8, t => { focusMesh?.position.lerpVectors(p0, p1, t); focusMesh?.scale.setScalar(ks + (kf - ks) * t); });
     },
@@ -693,49 +709,41 @@ function mouthGeo() {
   return new THREE.ShapeGeometry(s, 12);
 }
 
-/** Crossed soft planes along the light from the window: a cheap volumetric sunbeam. */
-function beamMesh(origin, dir, w, h, len, color, strength) {
-  const up = Math.abs(dir.y) > 0.9 ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 1, 0);
-  const a = new THREE.Vector3().crossVectors(dir, up).normalize(), b = new THREE.Vector3().crossVectors(a, dir).normalize();
-  const pos = [], nrm = [], uvs = [], idx = [];
-  const planes = [0, Math.PI / 4, Math.PI / 2, 3 * Math.PI / 4];
-  planes.forEach((ang, p) => {
-    const wv = a.clone().multiplyScalar(Math.cos(ang)).addScaledVector(b, Math.sin(ang));
-    const half = 0.5 * Math.hypot(w * Math.cos(ang), h * Math.sin(ang));
-    const nv = new THREE.Vector3().crossVectors(wv, dir).normalize();
-    const base = pos.length / 3;
-    for (let k = 0; k <= 6; k++) {
-      const t = k / 6, spread = 1 + t * 0.18;
-      for (const u of [0, 1]) {
-        const q = origin.clone().addScaledVector(dir, t * len).addScaledVector(wv, (u - 0.5) * 2 * half * spread);
-        pos.push(q.x, q.y, q.z); nrm.push(nv.x, nv.y, nv.z); uvs.push(u, t);
-      }
-    }
-    for (let k = 0; k < 6; k++) { const i = base + k * 2; idx.push(i, i + 1, i + 2, i + 1, i + 3, i + 2); }
-    void p;
-  });
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  g.setAttribute('normal', new THREE.Float32BufferAttribute(nrm, 3));
-  g.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
-  g.setIndex(idx);
-  const mat = new THREE.ShaderMaterial({
-    uniforms: { uColor: { value: new THREE.Color(color) }, uStrength: { value: strength }, uTime: { value: 0 } },
-    vertexShader: `varying vec2 vUv; varying vec3 vW; varying vec3 vN;
-      void main(){ vUv = uv; vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; vN = normalize(mat3(modelMatrix) * normal); gl_Position = projectionMatrix * viewMatrix * w; }`,
-    fragmentShader: `uniform vec3 uColor; uniform float uStrength; uniform float uTime; varying vec2 vUv; varying vec3 vW; varying vec3 vN;
+/**
+ * The sunbeam as a real (cheap) volume: the back faces of a cylinder around the light, and for each pixel the
+ * view ray is clipped to the cylinder and sampled 6 times. Looks right from any side, even looking up the beam.
+ */
+function beamMesh(origin, dir, radius, len, color, strength) {
+  const g = new THREE.CylinderGeometry(radius * 1.25, radius * 1.25, len, 20, 1, true);
+  g.translate(0, len / 2, 0);
+  const m = new THREE.Mesh(g, new THREE.ShaderMaterial({
+    uniforms: { uO: { value: origin.clone() }, uD: { value: dir.clone() }, uR: { value: radius }, uLen: { value: len }, uColor: { value: new THREE.Color(color) }, uStrength: { value: strength }, uTime: { value: 0 } },
+    vertexShader: `varying vec3 vW; void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
+    fragmentShader: `uniform vec3 uO, uD, uColor; uniform float uR, uLen, uStrength, uTime; varying vec3 vW;
       void main(){
-        float across = 1.0 - abs(vUv.x * 2.0 - 1.0); across = smoothstep(0.0, 0.85, across);
-        float along = smoothstep(0.0, 0.08, vUv.y) * (1.0 - smoothstep(0.35, 1.0, vUv.y));
-        float rays = 0.72 + 0.28 * sin(vUv.x * 21.0 + sin(vUv.y * 4.0 + uTime * 0.25) * 0.8);
-        float facing = abs(dot(normalize(vN), normalize(cameraPosition - vW)));
-        float low = smoothstep(0.0, 0.5, vW.y);
-        float a = across * along * rays * pow(facing, 1.5) * low * uStrength;
-        gl_FragColor = vec4(uColor * a, 1.0);
+        vec3 ro = cameraPosition, rd = normalize(vW - ro); float tMax = length(vW - ro);
+        vec3 oc = ro - uO; vec3 rdp = rd - uD * dot(rd, uD), ocp = oc - uD * dot(oc, uD);
+        float a = dot(rdp, rdp), b = dot(rdp, ocp), c = dot(ocp, ocp) - uR * uR, disc = b * b - a * c;
+        if (disc <= 0.0 || a < 1e-6) discard;
+        float sq = sqrt(disc), t0 = (-b - sq) / a, t1 = (-b + sq) / a;
+        float s0 = dot(oc, uD), sd = dot(rd, uD);
+        if (abs(sd) > 1e-5) { float ta = -s0 / sd, tb = (uLen - s0) / sd; t0 = max(t0, min(ta, tb)); t1 = min(t1, max(ta, tb)); }
+        t0 = max(t0, 0.0); t1 = min(t1, tMax);
+        if (t1 <= t0) discard;
+        float sum = 0.0;
+        for (int i = 0; i < 6; i++) {
+          float t = mix(t0, t1, (float(i) + 0.5) / 6.0); vec3 p = ro + rd * t; vec3 q = p - uO;
+          float al = dot(q, uD) / uLen; vec3 side = q - uD * dot(q, uD); float r = length(side) / uR;
+          float rays = 0.75 + 0.25 * sin(side.x * 40.0 + side.y * 23.0 + uTime * 0.3);
+          sum += (1.0 - smoothstep(0.25, 1.0, r)) * smoothstep(0.0, 0.06, al) * (1.0 - smoothstep(0.3, 1.0, al)) * smoothstep(0.0, 0.6, p.y) * rays;
+        }
+        float I = sum / 6.0 * (t1 - t0);
+        gl_FragColor = vec4(uColor * I * uStrength, 1.0);
       }`,
-    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
-  });
-  const m = new THREE.Mesh(g, mat); m.renderOrder = 2; m.frustumCulled = false;
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.BackSide,
+  }));
+  m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir); m.position.copy(origin);
+  m.renderOrder = 2; m.frustumCulled = false;
   return m;
 }
 
