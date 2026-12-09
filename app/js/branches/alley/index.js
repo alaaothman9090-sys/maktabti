@@ -5,6 +5,7 @@ import { THREE, stage, lights } from '../../core/three-kit.js';
 import { h, esc, ar, calendarDates, timeOfDay, clamp, seeded } from '../../core/util.js';
 import { store } from '../../core/store.js';
 import { unpack, glazeById, T as WALL_T, FLOOR as POT_FLOOR } from '../workshop/clay.js';
+import { makeAmbience } from './ambience.js';
 
 const PAL = {
   walls: ['#e6c29a', '#d99b82', '#a8cabd', '#e7d197', '#bdcbd5', '#d8b8c5', '#cdd5a6', '#ead8b6', '#c9a98c'],
@@ -30,7 +31,7 @@ const WALK = { min: -20, max: 12.5, eye: 3.3, ahead: 11 };
 const TIMES = ['day', 'maghrib', 'night'];
 const TIME_NAMES = { day: 'العصر', maghrib: 'المغرب', night: 'بالليل' };
 
-let st, ui = {}, off = [];
+let st, ui = {}, off = [], amb = null;
 // Where you stood when you went into a place (this session only), so coming back puts you at its door.
 let lastZ = null, lastPlace = null;
 
@@ -39,6 +40,7 @@ export default {
     await ctx.ui.css('css/alley.css');
     el.classList.add('alley');
     el.append(overlay(ctx));
+    sound(ctx);
     if (ctx.quality === 'flat') { el.classList.add('alley-flat'); return; }
     // the 3D canvas sits under #view: let touches fall through except on the overlay's own controls
     try { build(el, ctx); el.style.pointerEvents = 'none'; } catch (e) { console.error(e); el.classList.add('alley-flat'); }
@@ -75,7 +77,10 @@ function overlay(ctx) {
   const wrap = h(`<div class="alley-ui">
     <header class="alley-top">
       <div class="alley-title"><h1>زمان</h1><p class="hand">${esc(d.weekday)} ${esc(d.day)} ${esc(d.month)}${d.hijri ? ` · ${esc(d.hijri)}` : ''}</p></div>
-      <button class="btn dark alley-time" type="button" aria-label="غيّر وقت اليوم في الحارة"></button>
+      <div class="alley-ctl">
+        <button class="btn dark alley-time" type="button" aria-label="غيّر وقت اليوم في الحارة"></button>
+        <button class="btn dark alley-sound" type="button" aria-pressed="false"></button>
+      </div>
     </header>
     <p class="alley-back paper hand" title="الوقت اللي الموبايل رجّعه لحياتك الأسبوع ده">${week > 0 ? `رجعلك الأسبوع ده <b>${ar(week)}</b> دقيقة من عمرك` : 'اقلب الموبايل على وشّه في القهوة، والوقت يرجعلك'}</p>
     <p class="alley-hint hand" aria-hidden="true">اسحب لفوق عشان تتمشّى، ودوس على أي محل</p>
@@ -83,7 +88,32 @@ function overlay(ctx) {
   </div>`);
   ui.time = wrap.querySelector('.alley-time');
   ui.hint = wrap.querySelector('.alley-hint');
+  ui.sound = wrap.querySelector('.alley-sound');
   return wrap;
+}
+
+/** «صوت الحارة»: off until you turn it on; silent whenever sound is off in the room's drawer. */
+function sound(ctx) {
+  const btn = ui.sound;
+  if (!(window.AudioContext || window.webkitAudioContext)) { btn.hidden = true; return; }
+  const allowed = () => store.get('room:sound', true) !== false;
+  const want = () => ctx.store.get('ambience', false) === true;
+  amb = makeAmbience({ allowed });
+  const saved = ctx.store.get('time');
+  amb.setTime(saved?.d === ctx.util.dayKey() ? saved.n : timeOfDay());
+  const paint = () => { const on = want() && allowed(); btn.setAttribute('aria-pressed', String(on)); btn.textContent = on ? 'الصوت: شغّال' : 'الصوت: مقفول'; };
+  paint();
+  btn.addEventListener('click', () => {
+    if (!allowed()) { ctx.ui.toast('الصوت مقفول من درج الأوضة'); return; }
+    const on = !want(); ctx.store.set('ambience', on); paint();
+    if (on) amb.start(); else amb.pause();
+  });
+  // it was on last time: browsers need a click before sound, so start with the first one anywhere
+  const first = () => { if (want() && !amb?.on) amb?.start(); };
+  if (want()) document.addEventListener('click', first, { once: true, capture: true });
+  const vis = () => { if (document.hidden) amb?.pause(); else if (want() && amb?.ready) amb.start(); };
+  document.addEventListener('visibilitychange', vis);
+  off.push(() => { document.removeEventListener('click', first, { capture: true }); document.removeEventListener('visibilitychange', vis); amb?.stop(); amb = null; });
 }
 
 // ---------- the 3D alley ----------
@@ -594,6 +624,7 @@ function build(el, ctx) {
     pointLights.forEach(pl => (pl.intensity = win * 7));
     st.skyline.color.set(name === 'night' ? '#241d36' : name === 'maghrib' ? '#5a4060' : '#9aa7b0');
     if (ui.time) ui.time.textContent = `الوقت: ${TIME_NAMES[name]}`;
+    amb?.setTime(name);
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', p.sky[0]);
   }
   applyTime(now);
