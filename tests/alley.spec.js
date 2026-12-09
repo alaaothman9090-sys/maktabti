@@ -37,3 +37,22 @@ test('alley survives a workshop store that is not a list', async ({ page }) => {
   await page.waitForTimeout(1000);
   expect(errors, errors.join('\n')).toEqual([]);
 });
+
+test('alley sound: off at first, a click turns it on, and the room drawer setting wins', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.addInitScript(() => localStorage.setItem('zm:alley:welcomed', 'true'));
+  await page.goto('./?q=low#/');
+  const btn = page.locator('.alley-sound');
+  await expect(btn).toHaveAttribute('aria-pressed', 'false', { timeout: 20_000 });
+  await btn.click();
+  await expect(btn).toHaveAttribute('aria-pressed', 'true');
+  await page.waitForTimeout(1500);
+  await btn.click();
+  await expect(btn).toHaveAttribute('aria-pressed', 'false');
+  // sound turned off in the room's drawer: the button cannot turn it on
+  await page.evaluate(() => localStorage.setItem('zm:room:sound', 'false'));
+  await btn.click();
+  await expect(btn).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.locator('.toast, [role="status"]').filter({ hasText: 'درج الأوضة' }).first()).toBeVisible();
+  expect(errors, errors.join('\n')).toEqual([]);
+});
