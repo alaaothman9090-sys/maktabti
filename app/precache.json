@@ -1,6 +1,6 @@
 {
-"v": "0bac842a8c62",
-"bytes": 2347569,
+"v": "9c88e5c636dc",
+"bytes": 2453921,
 "files": [
 "./",
 "css/alley.css",
@@ -10,6 +10,7 @@
 "css/kiosk.css",
 "css/room.css",
 "css/tokens.css",
+"css/workshop.css",
 "fonts/amiri-arabic-400-normal.woff2",
 "fonts/amiri-arabic-700-normal.woff2",
 "fonts/aref-ruqaa-arabic-400-normal.woff2",
@@ -51,6 +52,11 @@
 "js/branches/room/sound.js",
 "js/branches/room/tv.js",
 "js/branches/soon.js",
+"js/branches/workshop/clay.js",
+"js/branches/workshop/flat.js",
+"js/branches/workshop/index.js",
+"js/branches/workshop/scene.js",
+"js/branches/workshop/sound.js",
 "js/core/bus.js",
 "js/core/memories.js",
 "js/core/packs.js",
