@@ -132,7 +132,7 @@
 .room-cord{position:absolute;left:calc(161 * var(--u));top:calc(-420 * var(--u));width:max(1.5px,calc(1.6 * var(--u)));height:calc(526 * var(--u));background:linear-gradient(90deg,var(--rm-wood-dk),var(--ink-2))}
 .room-lamp{border-radius:50% 50% 40% 40%}
 .room-cord{transform-origin:50% 0;animation:room-sway 9s ease-in-out infinite}
-.room-lamp{transform-origin:calc(35 * var(--u)) calc(-524 * var(--u));animation:room-sway 9s ease-in-out infinite}
+.room-lamp svg{transform-origin:calc(35 * var(--u)) calc(-524 * var(--u));animation:room-sway 9s ease-in-out infinite}
 @keyframes room-sway{0%,100%{transform:rotate(.4deg)}50%{transform:rotate(-.4deg)}}
 .room-lamp::after{content:"";position:absolute;left:50%;top:62%;width:calc(150 * var(--u));height:calc(150 * var(--u));transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;mix-blend-mode:screen;opacity:0;transition:opacity .45s;
   background:radial-gradient(circle,color-mix(in oklab,var(--lamp) 85%,transparent) 0 6%,color-mix(in oklab,var(--lamp) 30%,transparent) 22%,transparent 62%)}
@@ -425,6 +425,6 @@
 @media (prefers-reduced-motion:reduce){
   .room-scene,.room-view,.room-cal-sheet,.room-cal-land,.room-obj,.room-knob-cap,.room-switch i{transition:none}
   .room-mote{display:none}
-  .room-star,.room-cord,.room-lamp,.room-tube-fx,.room-tube-fx::after,.room-snowing .room-tube-snow,.room-tvv[data-state=off] [data-room-power] .room-knob-cap,.room-nudge{animation:none}
+  .room-star,.room-cord,.room-lamp svg,.room-tube-fx,.room-tube-fx::after,.room-snowing .room-tube-snow,.room-tvv[data-state=off] [data-room-power] .room-knob-cap,.room-nudge{animation:none}
   .room-tc{animation:room-tc-out .01s 1.4s forwards}
 }

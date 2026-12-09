@@ -7,9 +7,11 @@ export function makeSound(store) {
   /** Call from a click/pointer handler: creates or resumes the audio context. */
   function unlock() {
     if (!enabled()) return null;
+    // a touch pointerdown is not a user activation: wait for the click instead of making Chrome complain
+    const active = !navigator.userActivation || navigator.userActivation.isActive;
     try {
-      if (!ac) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null; ac = new AC(); }
-      if (ac.state === 'suspended') ac.resume().catch(() => {});
+      if (!ac) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC || !active) return null; ac = new AC(); }
+      if (ac.state === 'suspended' && active) ac.resume().catch(() => {});
     } catch { ac = null; }
     return ac;
   }

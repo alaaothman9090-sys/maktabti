@@ -13,7 +13,7 @@ const VIEWS = { calendar: calendarView, tv: tvView, album: albumView, drawer: dr
 const GREET = { day: 'نور العصر داخل من الشبّاك', maghrib: 'المغربية، والنجفة منوّرة', night: 'سهرة هادية في الأوضة' };
 
 /** Everything a view or the room starts (listeners, timers, frames) is undone by clear(). */
-export function life() {
+function life() {
   const fns = new Set();
   return {
     add(fn) { fns.add(fn); return fn; },
@@ -49,8 +49,8 @@ export default {
 // ---------- the room's own small things ----------
 function wire(r) {
   const { root, ctx, life: L, sound } = r;
-  // sound needs a gesture first: the first touch in the room creates the audio context (if sound is on)
-  L.on(root, 'pointerdown', () => sound.unlock(), { passive: true });
+  // sound needs a gesture first: the first tap in the room creates the audio context (if sound is on)
+  L.on(root, 'click', () => sound.unlock(), { capture: true });
 
   const lamp = root.querySelector('[data-obj="lamp"]');
   L.on(lamp, 'click', () => {
@@ -71,12 +71,10 @@ function wire(r) {
   });
 
   // a gentle hint the first few visits
-  const hint = root.querySelector('.room-hint');
   const seen = ctx.store.get('visits', 0);
   ctx.store.set('visits', seen + 1);
   if (seen < 3) { root.classList.add('room-hinting'); L.later(() => root.classList.remove('room-hinting'), 5200); }
   L.on(root, 'pointerdown', () => root.classList.remove('room-hinting'), { once: true, passive: true });
-  void hint;
 
   L.on(document, 'keydown', e => { if (e.key === 'Escape' && r.name && !document.querySelector('.sheet-wrap')) ctx.go('room'); });
 

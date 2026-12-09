@@ -16,9 +16,9 @@ Read this after `docs/PROGRESS.md` when a session restarts. Tasks are defined in
 | Z-01 shell/core | coordinator | done | commit 744a06e |
 | Z-02 alley hub | coordinator | done | commit 744a06e |
 | Z-03 books | Claude subagent | done, shipped | commit 6354bbd; 18 tests pass |
-| Z-04 room | Claude subagent | building (resumed 12-09 00:41 UTC) | stopped once at the usage limit |
+| Z-04 room | Claude subagent | done, shipped | commit 7e3fdce; 24 tests pass |
 | Z-05 café | Claude subagent | building (resumed after books) | |
-| Z-06 workshop | Claude subagent | paused | resumes after books/room finish |
+| Z-06 workshop | Claude subagent | building (resumed after room) | |
 | Z-22 kiosk «كشك الجرايد» | coordinator | done | commit c2cc7da |
 | Z-07 garden | Codex | waiting for the owner to paste `docs/codex/01-garden.md` | |
 | Z-08 folk proverbs | Codex | queued (`02-folk-sayings.md`) | paste after 01 |
