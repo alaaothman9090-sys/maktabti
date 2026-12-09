@@ -3,9 +3,10 @@
 Brief: `docs/prompts/claude-code-reboot.md`. Coordination: `docs/COORDINATION.md` (from phase 4).
 
 ## Current phase
-**5 — Ship.** Eight places are live at `/maktabti/app/` (alley, kiosk, books, room, café, workshop, roof, post). Final report: `docs/REPORT.md`. Waiting on the owner for the root switch and on Codex for the garden.
+**5 — Ship.** Nine places are live at `/maktabti/app/` (alley, kiosk, books, room, café, workshop, roof, post, family). Final report: `docs/REPORT.md`. Waiting on the owner for the root switch and on Codex for the garden.
 
 ## Done
+- 2026-12-09: «بيت جدّو» shipped (98919b5): «شريط العيلة», a cassette deck to record elders' stories with 24 original questions; tapes stay in IndexedDB `zm-family` (wiped by «امسح كل حاجة», 0fab3d0). 56 tests pass on the shipped tree. Only the garden (Codex) is still closed.
 - 2026-12-09: «البوستة» shipped (e2ac5e0): slow letters with a stamp you design; the whole letter travels only in the link's #fragment, validated field by field on arrival; arrives now, tomorrow 8 am or in a week. 48 tests pass on the shipped tree.
 - 2026-12-09: «السطوح» shipped (58ddb77): rooftop at the real time with the real moon (positions checked against suncalc and astronomy-engine: moon within 0.07°), «اطلع بص» guide with compass and a dark screen that counts up to 10 «outside» minutes, a paper kite that ends after 2 minutes. Alley sound shipped (8f23842). Workshop time-of-day bug fixed.
 - 2026-12-09: alley polish (68a99d3): places that are not open yet show a «قريّب» board and a closed shutter; open shops' signs light up at night; your own glazed pots from the workshop stand outside its door. `tests/alley.spec.js` checks broken saved data cannot break the hub.

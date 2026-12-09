@@ -1,0 +1,301 @@
+/* «بيت جدّو»: grandpa's living room in the seventies. Faded floral wallpaper, dark polished wood, a lace doily,
+   a brass-and-bakelite cassette recorder, cement floor tiles and a rug, hand-written tape labels.
+   Every class starts with family-. Colours come from tokens.css (mixed with color-mix where a shade is needed). */
+
+.family{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;color:var(--ink);
+  --wood:color-mix(in srgb,var(--ink-2) 72%,var(--brick-d));
+  --wood-d:color-mix(in srgb,var(--ink) 82%,var(--brick-d));
+  --wood-l:color-mix(in srgb,var(--ink-3) 62%,var(--mustard-d));
+  --bake:color-mix(in srgb,var(--ink) 88%,var(--brick-d));
+  --bake-l:color-mix(in srgb,var(--ink-2) 75%,var(--brick-d));
+  --chrome:color-mix(in srgb,var(--paper) 72%,var(--sky));
+  --chrome-d:color-mix(in srgb,var(--paper-3) 55%,var(--ink-3));
+  --wall:color-mix(in srgb,var(--rose) 20%,var(--paper-2));
+  background:var(--wall)}
+.family [hidden]{display:none !important}
+.family-page{position:relative;min-height:100%;isolation:isolate;padding-bottom:calc(28px + var(--safe-b))}
+.family-page::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(110% 40% at 50% 0%,color-mix(in srgb,var(--lamp) 42%,transparent),transparent 70%),linear-gradient(180deg,transparent 55%,rgba(60,30,15,.14))}
+.family-paper{position:absolute;inset:0;width:100%;height:100%;z-index:-2;display:block}
+.family-wp-bg{fill:var(--wall)}
+.family-wp-band{fill:color-mix(in srgb,var(--rose) 24%,transparent)}
+.family-wp-line{fill:color-mix(in srgb,var(--paper-edge) 45%,transparent)}
+.family-wp-leaf{fill:color-mix(in srgb,var(--olive) 48%,var(--wall))}
+.family-wp-stem{stroke:color-mix(in srgb,var(--olive) 35%,var(--wall));stroke-width:1.2;fill:none}
+.family-wp-rose{fill:color-mix(in srgb,var(--rose) 70%,var(--wall))}
+.family-wp-curl{fill:none;stroke:color-mix(in srgb,var(--brick) 35%,var(--wall));stroke-width:1}
+.family-wp-dot{fill:color-mix(in srgb,var(--teal) 30%,var(--wall))}
+
+.family-body{padding:14px var(--pad) 0}
+.family-small{font-size:14px;line-height:1.6;color:var(--ink-2);margin:8px 0 0}
+.family-center{text-align:center}
+.family-row{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:14px}
+
+/* ---------- header: a brass name plate on a dusk lintel ---------- */
+.family-head{position:sticky;top:0;z-index:8;display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:calc(10px + var(--safe-t)) var(--pad) 10px;background:linear-gradient(180deg,var(--place-family),color-mix(in srgb,var(--place-family) 72%,var(--night)));
+  box-shadow:0 3px 0 var(--wood-d),0 6px 12px rgba(30,15,8,.3)}
+.family-sign{display:flex;flex-direction:column;align-items:center;padding:3px 16px 5px;color:var(--wood-d);border-radius:var(--r-1);
+  background:linear-gradient(135deg,var(--lamp),var(--mustard) 38%,var(--mustard-d) 75%,var(--mustard));
+  box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--mustard-d) 80%,var(--ink)),inset 0 0 0 4px color-mix(in srgb,var(--lamp) 60%,transparent),2px 3px 0 rgba(0,0,0,.3)}
+.family-sign h1{font-size:27px;text-shadow:0 1px 0 color-mix(in srgb,var(--lamp) 70%,transparent)}
+.family-sign span{font-size:12px;line-height:1.25;font-weight:600;opacity:.85}
+.family-back{font-size:15px;flex:none}
+
+/* ---------- the living room ---------- */
+.family-room{position:relative;padding:14px var(--pad) 0}
+.family-wall-row{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.family-clock{width:70px;height:auto;flex:none;filter:drop-shadow(3px 4px 0 rgba(56,40,27,.22))}
+.family-photo{width:108px;height:auto;flex:none;margin-top:-4px;filter:drop-shadow(3px 4px 0 rgba(56,40,27,.22))}
+.family-wood{fill:var(--wood)} .family-wood-d{fill:var(--wood-d)}
+.family-wood-line{fill:none;stroke:var(--wood-d);stroke-width:1.5}
+.family-brass{fill:var(--mustard);stroke:var(--mustard-d);stroke-width:1.2}
+.family-brass-d{fill:none;stroke:var(--mustard-d);stroke-width:2}
+.family-ck-face{fill:var(--paper)}
+.family-ck-num{fill:var(--ink);font:700 7px var(--f-ui);text-anchor:middle}
+.family-ck-hr,.family-ck-mn{stroke:var(--ink);stroke-linecap:round}
+.family-ck-hr{stroke-width:2.6} .family-ck-mn{stroke-width:1.6}
+.family-ink{fill:var(--ink)}
+.family-glass{fill:color-mix(in srgb,var(--wood-d) 80%,var(--lamp))}
+.family-glass-sheen{fill:none;stroke:rgba(255,236,200,.25);stroke-width:1.5}
+.family-pend{transform-origin:40px 92px;animation:family-swing 2s ease-in-out infinite alternate}
+.family-pend-rod{stroke:var(--mustard-d);stroke-width:2}
+.family-shine{fill:var(--lamp);opacity:.8}
+@keyframes family-swing{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
+.family-cord{fill:none;stroke:var(--ink-2);stroke-width:1.2}
+.family-frame-beads{fill:none;stroke:var(--lamp);stroke-width:3;stroke-dasharray:0 6.4;stroke-linecap:round}
+.family-ph-s1{stop-color:color-mix(in srgb,var(--paper) 80%,var(--mustard))} .family-ph-s2{stop-color:color-mix(in srgb,var(--paper-3) 70%,var(--ink-3))}
+.family-ph-1{fill:color-mix(in srgb,var(--ink-2) 85%,var(--paper-3))}
+.family-ph-2{fill:color-mix(in srgb,var(--ink-3) 85%,var(--paper-3))}
+.family-ph-3{fill:color-mix(in srgb,var(--ink-3) 50%,var(--paper-3))}
+.family-ph-skin{fill:color-mix(in srgb,var(--paper-3) 72%,var(--ink-3))}
+.family-ph-line{fill:none;stroke:var(--ink-2);stroke-width:1.1;stroke-linecap:round}
+.family-ph-glare{fill:rgba(255,248,230,.16)}
+
+.family-cal{flex:none;display:flex;flex-direction:column;align-items:center;width:70px;margin-top:22px;padding:0 0 6px;background:var(--paper);
+  border-radius:2px;box-shadow:var(--shade);transform:rotate(2deg);text-align:center;line-height:1.1;position:relative}
+.family-cal::before{content:"";position:absolute;top:-12px;left:50%;width:2px;height:14px;background:var(--ink-2);transform:translateX(-50%)}
+.family-cal-top{align-self:stretch;padding:3px 2px;background:var(--brick);color:var(--paper);font-size:12px;font-weight:700;border-radius:2px 2px 0 0}
+.family-cal-day{font-family:var(--f-poster);font-weight:400;font-size:36px;line-height:1.15;color:var(--ink)}
+.family-cal-wd{font-size:12px;font-weight:600;color:var(--brick-d)}
+
+/* the wall shelf of tape cases */
+.family-shelves{margin:14px -6px 0}
+.family-shelf{position:relative;display:flex;align-items:flex-end;justify-content:center;gap:9px;min-height:58px;padding:0 8px}
+.family-shelf::after{content:"";position:absolute;left:0;right:0;bottom:-12px;height:12px;border-radius:2px;
+  background:linear-gradient(180deg,var(--wood-l) 0 3px,var(--wood) 3px 9px,var(--wood-d) 9px);box-shadow:0 7px 8px rgba(40,20,10,.22)}
+.family-shelf+.family-shelf{margin-top:24px}
+.family-case{position:relative;display:block;flex:none;width:70px;height:52px;padding:4px;border-radius:3px;text-decoration:none;color:var(--ink);
+  background:linear-gradient(125deg,rgba(255,255,255,.55),rgba(255,255,255,.1) 45%,rgba(255,255,255,.32));
+  box-shadow:inset 0 0 0 1.5px rgba(56,40,27,.4),2px 3px 0 rgba(56,40,27,.25);transform:rotate(var(--tilt,0deg));transition:transform var(--t-1) var(--ease)}
+.family-case:active{transform:translateY(-4px) rotate(var(--tilt,0deg))}
+.family-case-card{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;overflow:hidden;line-height:1.15;
+  background:var(--paper);border-top:6px solid var(--tint,var(--brick));font-family:var(--f-hand)}
+.family-case-card b{max-width:100%;padding:0 3px;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.family-case-card small{font:600 10.5px var(--f-ui);color:var(--ink-2)}
+.family-case-more .family-case-card{border-top-color:var(--ink-3)}
+.family-slip{margin:0 0 4px;padding:4px 12px 6px;font-family:var(--f-hand);font-size:17px;background:var(--paper);box-shadow:var(--shade);transform:rotate(-1.5deg)}
+
+/* the cabinet with the lace doily, the recorder and the vase */
+.family-cab-zone{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;margin-top:30px}
+.family-top{position:relative;z-index:3;display:flex;align-items:flex-end;justify-content:center;gap:16px;margin-bottom:-3px}
+.family-recorder{position:relative;display:block;width:168px;min-height:44px;-webkit-tap-highlight-color:transparent;transition:transform var(--t-1) var(--ease)}
+.family-recorder:active{transform:translateY(-3px)}
+.family-mini{display:block;width:100%;height:auto;filter:drop-shadow(3px 4px 0 rgba(30,15,8,.3))}
+.family-tag{position:absolute;top:-20px;inset-inline-start:-14px;padding:2px 10px 4px;font-family:var(--f-hand);font-weight:700;font-size:16px;line-height:1.3;color:var(--brick-d);
+  background:var(--paper);border-radius:3px 12px 12px 3px;box-shadow:var(--shade);transform:rotate(-8deg);white-space:nowrap}
+.family-tag::before{content:"";position:absolute;inset-inline-end:7px;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:var(--wall);box-shadow:inset 0 0 0 1px var(--ink-3)}
+.family-vase{width:40px;height:auto;flex:none}
+.family-bake{fill:var(--bake)} .family-chrome{fill:var(--chrome)}
+.family-chrome-line{fill:none;stroke:var(--chrome);stroke-width:5;stroke-linecap:round}
+.family-grille-dots{fill:var(--bake)}
+.family-mini-door{fill:var(--bake-l);stroke:var(--chrome);stroke-width:2}
+.family-mini-label{fill:var(--paper)} .family-mini-win{fill:var(--wood-d)}
+.family-mini-hub{fill:var(--paper-2);stroke:var(--ink-3);stroke-width:1.2}
+.family-mini-keys rect{fill:var(--paper-2);stroke:var(--chrome-d)} .family-mini-keys .family-mini-rec{fill:var(--brick)}
+.family-stem{fill:none;stroke:var(--olive);stroke-width:1.6}
+.family-leaf{fill:var(--olive)}
+.family-flower-a{fill:var(--rose)} .family-flower-b{fill:var(--mustard)} .family-flower-c{fill:var(--brick-d)}
+.family-vase-glass{fill:color-mix(in srgb,var(--teal) 70%,transparent);stroke:var(--teal-d);stroke-width:1.2}
+.family-vase-shine{fill:none;stroke:rgba(255,255,255,.5);stroke-width:2;stroke-linecap:round}
+
+.family-cab{position:relative;width:min(330px,96%)}
+.family-cab-board{height:13px;border-radius:3px;background:linear-gradient(180deg,var(--wood-l) 0 4px,var(--wood) 4px 10px,var(--wood-d) 10px);box-shadow:0 3px 4px rgba(30,15,8,.35)}
+.family-doily{position:absolute;top:3px;left:50%;width:72%;height:20px;transform:translateX(-50%);
+  background:radial-gradient(circle at 50% 0,var(--paper) 0 5.5px,transparent 6px) 0 9px/12px 11px repeat-x,
+    radial-gradient(circle,transparent 0 1.4px,var(--paper) 1.8px) 0 0/6px 9px repeat-x;
+  filter:drop-shadow(0 2px 0 rgba(56,40,27,.28))}
+.family-cab-body{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:30px 92px;gap:6px;margin:0 9px;padding:8px;
+  background:repeating-linear-gradient(90deg,transparent 0 19px,rgba(0,0,0,.06) 19px 20px,transparent 20px 31px,rgba(255,220,170,.05) 31px 33px),linear-gradient(180deg,var(--wood),var(--wood-d));
+  box-shadow:inset 0 0 0 2px var(--wood-d),inset 0 10px 10px -6px rgba(0,0,0,.4)}
+.family-drawer,.family-door{position:relative;display:block;border-radius:2px;background:linear-gradient(180deg,color-mix(in srgb,var(--wood) 85%,var(--lamp)),var(--wood));
+  box-shadow:inset 0 0 0 2px var(--wood-d),inset 0 0 0 5px color-mix(in srgb,var(--wood) 80%,var(--lamp)),inset 0 0 0 6.5px var(--wood-d)}
+.family-drawer i{position:absolute;left:50%;top:50%;width:34px;height:7px;margin:-3.5px 0 0 -17px;border-radius:4px;background:linear-gradient(180deg,var(--lamp),var(--mustard-d));box-shadow:0 2px 0 rgba(0,0,0,.35)}
+.family-door::before{content:"";position:absolute;left:50%;top:50%;width:30px;height:30px;margin:-15px 0 0 -15px;transform:rotate(45deg);
+  background:color-mix(in srgb,var(--wood-l) 70%,var(--lamp));box-shadow:inset 0 0 0 2px var(--wood-d),inset 0 0 0 6px color-mix(in srgb,var(--wood) 90%,var(--lamp))}
+.family-door i{position:absolute;top:50%;width:9px;height:9px;margin-top:-4.5px;border-radius:50%;background:radial-gradient(circle at 35% 35%,var(--lamp),var(--mustard-d));box-shadow:1px 2px 0 rgba(0,0,0,.4)}
+.family-door:nth-of-type(3) i{inset-inline-start:8px} .family-door:nth-of-type(4) i{inset-inline-end:8px}
+.family-cab-legs{position:relative;height:20px;margin:0 22px}
+.family-cab-legs::before,.family-cab-legs::after{content:"";position:absolute;top:0;width:14px;height:20px;background:var(--wood-d);clip-path:polygon(0 0,100% 0,72% 100%,28% 100%)}
+.family-cab-legs::before{left:0} .family-cab-legs::after{right:0}
+
+/* cement tiles and the rug */
+.family-floor{position:relative;z-index:1;height:104px;margin:-14px calc(-1 * var(--pad)) 0;overflow:hidden;perspective:260px;
+  border-top:7px solid var(--wood-d);box-shadow:inset 0 10px 14px -6px rgba(30,15,8,.5)}
+.family-floor::before{content:"";position:absolute;inset:0 -40% -60%;transform:rotateX(52deg);transform-origin:50% 0;
+  background:radial-gradient(circle,var(--brick-d) 0 3px,transparent 3.5px) 15px 15px/30px 30px,
+    radial-gradient(circle,transparent 0 9px,color-mix(in srgb,var(--teal-d) 45%,transparent) 9.5px 10.5px,transparent 11px) 0 0/30px 30px,
+    conic-gradient(var(--paper-3) 25%,color-mix(in srgb,var(--paper-3) 62%,var(--ink-3)) 0 50%,var(--paper-3) 0 75%,color-mix(in srgb,var(--paper-3) 62%,var(--ink-3)) 0) 0 0/60px 60px}
+.family-floor::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(40,20,10,.35),transparent 50%,rgba(40,20,10,.15))}
+.family-rug{position:absolute;z-index:1;left:12%;right:12%;bottom:6px;height:70px;transform:rotateX(50deg);transform-origin:50% 100%;
+  background:radial-gradient(ellipse 18% 32% at 50% 50%,var(--mustard) 0 38%,var(--brick-d) 40% 58%,transparent 60%),
+    radial-gradient(ellipse 8% 14% at 22% 50%,var(--teal-d) 0 60%,transparent 64%),radial-gradient(ellipse 8% 14% at 78% 50%,var(--teal-d) 0 60%,transparent 64%),
+    repeating-linear-gradient(45deg,transparent 0 7px,rgba(0,0,0,.07) 7px 8px),var(--brick);
+  border:7px solid var(--night-2);outline:3px dotted var(--mustard);outline-offset:-5px;
+  box-shadow:inset 0 0 0 3px var(--mustard-d),0 6px 10px rgba(30,15,8,.35)}
+.family-rug::before,.family-rug::after{content:"";position:absolute;top:-7px;bottom:-7px;width:9px;background:repeating-linear-gradient(180deg,var(--paper-2) 0 2px,transparent 2px 4px)}
+.family-rug::before{left:-16px} .family-rug::after{right:-16px}
+
+.family-intro{position:relative;max-width:560px;margin:16px auto 0;padding:26px 20px 18px;transform:rotate(-.5deg)}
+.family-intro-stamp{position:absolute;top:10px;inset-inline-end:14px;font-size:15px;color:var(--place-family)}
+.family-intro h2{font-size:25px;color:var(--place-family);margin:6px 0 6px}
+.family-intro p{margin:0 0 6px;line-height:1.75}
+
+/* ---------- record: who, the question card, the note ---------- */
+.family-who{padding:14px 16px 10px}
+.family-who-label{display:block;font-family:var(--f-poster);font-size:22px;color:var(--place-family)}
+.family-who-input{display:block;width:100%;min-height:48px;margin-top:2px;padding:4px 4px;border:0;border-bottom:2px dashed var(--ink-3);border-radius:0;background:transparent;
+  font-family:var(--f-hand);font-size:25px;color:var(--ink)}
+.family-who-input::placeholder{color:var(--ink-3);opacity:.75;font-size:.8em}
+.family-who-input:disabled{opacity:.7}
+.family-chips{display:flex;gap:8px;overflow-x:auto;padding:10px 2px 4px;scrollbar-width:none}
+.family-chips::-webkit-scrollbar{display:none}
+.family-chip{flex:none;min-height:44px;min-width:44px;padding:2px 14px;border:1.5px solid var(--ink-3);border-radius:999px;background:var(--paper-2);color:var(--ink);
+  font-family:var(--f-hand);font-size:19px;cursor:pointer}
+.family-chip[aria-pressed="true"]{background:var(--place-family);border-color:var(--place-family);color:var(--paper)}
+.family-chip:disabled{opacity:.5;cursor:default}
+.family-q{position:relative;margin-top:16px;padding:14px 18px 12px;border-radius:3px;background-color:var(--paper);color:var(--ink);transform:rotate(-.8deg);
+  background-image:linear-gradient(180deg,transparent 0 40px,color-mix(in srgb,var(--brick) 55%,transparent) 40px 41.5px,transparent 41.5px),
+    repeating-linear-gradient(180deg,transparent 0 33px,color-mix(in srgb,var(--teal) 28%,transparent) 33px 34px),var(--noise);
+  box-shadow:var(--shade-2)}
+.family-q-stamp{font-size:15px;color:var(--place-family)}
+.family-q-text{margin:14px 0 6px;min-height:68px;font-family:var(--f-hand);font-weight:700;font-size:23px;line-height:34px}
+.family-q-foot{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.family-q-foot small{font-size:13px;color:var(--ink-3)}
+.family-status{margin:16px 0 0;min-height:1.6em;text-align:center;font-family:var(--f-hand);font-size:19px;color:var(--ink)}
+.family-note{max-width:440px;margin:12px auto 0;padding:10px 14px;border:1.5px dashed var(--ink-3);border-radius:var(--r-2);
+  background:color-mix(in srgb,var(--paper) 88%,transparent);font-size:15px;line-height:1.6;text-align:center;color:var(--ink-2)}
+.family-nope{position:relative;margin:0 0 14px;padding:24px 18px 16px;text-align:center}
+.family-nope-stamp{font-size:15px;margin-bottom:4px}
+.family-nope h2,.family-empty h2{font-size:23px;color:var(--brick-d);margin:6px 0}
+.family-nope p,.family-empty p{margin:0}
+.family-saved{position:relative;margin-top:12px;padding:18px 16px 14px;text-align:center}
+.family-saved-stamp{position:absolute;top:8px;inset-inline-end:12px;font-size:14px;color:var(--olive)}
+.family-saved-line{margin:0;font-size:17px}
+.family-saved-line b{font-size:22px}
+.family-note-sheet{text-align:center;padding-top:8px}
+.family-note-big{margin:12px 0 0;font-family:var(--f-hand);font-weight:700;font-size:23px;line-height:1.6}
+
+/* ---------- the recorder: bakelite, brass and chrome ---------- */
+.family-deck{position:relative;max-width:420px;margin:42px auto 0;padding:14px 12px 12px;border-radius:18px;color:var(--paper);
+  background:radial-gradient(120% 60% at 50% 0,rgba(255,220,160,.12),transparent 60%),linear-gradient(180deg,var(--bake-l),var(--bake) 26%);
+  border-top:7px solid var(--mustard);
+  box-shadow:inset 0 2px 0 var(--lamp),inset 0 -5px 0 rgba(0,0,0,.35),0 10px 0 rgba(30,15,8,.4),0 20px 26px rgba(30,15,8,.3)}
+.family-deck::before{content:"";position:absolute;left:30%;right:30%;top:-33px;height:28px;border:7px solid var(--chrome);border-bottom:0;border-radius:16px 16px 0 0}
+.family-deck-top{display:grid;grid-template-columns:1.1fr 1fr;gap:10px}
+.family-vu-svg{display:block;width:100%;height:auto}
+.family-vu-bezel{fill:var(--chrome);stroke:var(--chrome-d);stroke-width:1.5}
+.family-vu-face{fill:color-mix(in srgb,var(--lamp) 55%,var(--paper))}
+.family-deck[data-state="rec"] .family-vu-face,.family-deck[data-state="play"] .family-vu-face{fill:var(--lamp)}
+.family-vu-arc{fill:none;stroke:var(--ink);stroke-width:1.2}
+.family-vu-red{fill:none;stroke:var(--brick);stroke-width:4}
+.family-vu-ticks line{stroke:var(--ink);stroke-width:1.2} .family-vu-ticks .family-vu-hot{stroke:var(--brick)}
+.family-vu-nums{fill:var(--ink);font:700 7.5px var(--f-ui);text-anchor:middle}
+.family-vu-name{fill:var(--ink-2);font:700 8px var(--f-ui);text-anchor:middle}
+.family-vu-needle line{stroke:var(--brick-d);stroke-width:1.4;stroke-linecap:round}
+.family-vu-base{fill:var(--bake)}
+.family-deck-plate{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 6px 8px;border-radius:6px;color:var(--wood-d);
+  background:linear-gradient(135deg,var(--lamp),var(--mustard) 40%,var(--mustard-d) 80%,var(--mustard));box-shadow:inset 0 0 0 1.5px var(--mustard-d),inset 0 0 0 3px color-mix(in srgb,var(--lamp) 50%,transparent)}
+.family-deck-plate b{font-family:var(--f-poster);font-weight:400;font-size:21px;line-height:1.2}
+.family-deck-model{font-size:11px;font-weight:600;opacity:.8}
+.family-deck-count{display:flex;align-items:center;gap:7px;margin-top:3px;padding:1px 10px;border-radius:4px;background:var(--bake);color:var(--paper);
+  font:700 17px/1.4 var(--f-ui);box-shadow:inset 0 2px 3px rgba(0,0,0,.6);min-width:84px;justify-content:center}
+.family-deck-lamp{width:9px;height:9px;border-radius:50%;background:color-mix(in srgb,var(--brick-d) 70%,var(--ink))}
+.family-deck[data-state="rec"] .family-deck-lamp{background:var(--brick);box-shadow:0 0 8px 2px var(--brick);animation:family-blink 1.2s steps(2,jump-none) infinite}
+.family-deck[data-state="recpause"] .family-deck-lamp{background:var(--brick)}
+@keyframes family-blink{50%{opacity:.35}}
+.family-deck-mid{display:grid;grid-template-columns:62px 1fr;gap:10px;margin-top:10px}
+.family-deck-grille{border-radius:8px;background:radial-gradient(circle,var(--bake) 0 2.3px,transparent 2.8px) 0 0/8px 8px,linear-gradient(160deg,var(--chrome),var(--chrome-d));
+  box-shadow:inset 0 0 0 3px var(--chrome-d),inset 0 0 0 5px var(--chrome)}
+.family-deck-door{position:relative;padding:9px;border-radius:8px;background:var(--bake);box-shadow:inset 0 0 0 3px var(--chrome),inset 0 0 0 5px var(--bake),inset 0 8px 16px rgba(0,0,0,.55)}
+.family-deck-door::after{content:"";position:absolute;inset:5px;border-radius:5px;pointer-events:none;
+  background:linear-gradient(115deg,rgba(255,240,210,.18) 0 18%,transparent 19% 58%,rgba(255,240,210,.08) 59% 64%,transparent 65%),rgba(60,35,20,.18)}
+.family-deck-prog{display:flex;align-items:center;gap:8px;margin:10px 2px 0;font:600 13px var(--f-ui);color:var(--paper-2)}
+.family-deck-bar{flex:1;height:6px;border-radius:3px;overflow:hidden;background:rgba(0,0,0,.5);box-shadow:inset 0 1px 2px rgba(0,0,0,.6)}
+.family-deck-bar span{display:block;height:100%;background:linear-gradient(90deg,var(--mustard-d),var(--mustard));transform:scaleX(0);transform-origin:right}
+.family-keys{display:flex;gap:6px;margin-top:10px;padding:16px 8px 8px;border-radius:8px;background:linear-gradient(180deg,rgba(0,0,0,.5),rgba(0,0,0,.25))}
+.family-key{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;min-height:70px;padding:9px 4px 7px;border:0;border-radius:4px 4px 8px 8px;cursor:pointer;
+  background:linear-gradient(180deg,var(--paper) 0%,var(--paper-2) 70%,var(--paper-3));color:var(--ink);font:700 15px/1.2 var(--f-ui);
+  box-shadow:0 8px 0 var(--paper-edge),0 10px 0 rgba(0,0,0,.45);transform:translateY(-8px);transition:transform var(--t-1) var(--ease),box-shadow var(--t-1) var(--ease);
+  -webkit-tap-highlight-color:transparent}
+.family-key svg{width:22px;height:22px;fill:var(--ink)}
+.family-key[data-key="rec"] svg{fill:var(--brick)}
+.family-key[aria-pressed="true"],.family-key:active:not(:disabled){transform:translateY(-1px);box-shadow:0 1px 0 var(--paper-edge),0 2px 0 rgba(0,0,0,.45);
+  background:linear-gradient(180deg,var(--paper-2),var(--paper-3))}
+.family-key[data-key="rec"][aria-pressed="true"]{background:linear-gradient(180deg,color-mix(in srgb,var(--rose) 45%,var(--paper)),var(--paper-3))}
+.family-key:disabled{opacity:.5;cursor:default}
+
+/* the cassette: one drawing for the recorder and the shelf; the label is hand-written HTML on top */
+.family-tape{position:relative;display:block;width:100%;aspect-ratio:200/126;container-type:inline-size}
+.family-tape svg{display:block;width:100%;height:100%}
+.family-c-shell{fill:var(--bake);stroke:rgba(0,0,0,.4);stroke-width:1}
+.family-c-back{fill:color-mix(in srgb,var(--paper-3) 72%,var(--bake))}
+.family-c-pack{fill:color-mix(in srgb,var(--brick-d) 48%,var(--ink));stroke:rgba(0,0,0,.45);stroke-width:.8}
+.family-c-label{fill:var(--paper)}
+.family-c-stripe{fill:var(--tint,var(--brick))}
+.family-c-rule{fill:none;stroke:color-mix(in srgb,var(--ink-3) 55%,transparent);stroke-width:.8}
+.family-c-win{fill:rgba(255,230,190,.08);stroke:var(--ink-2);stroke-width:1.6}
+.family-c-side{fill:var(--ink-3);font:700 11px var(--f-ui)}
+.family-c-hub-ring{fill:var(--paper-2);stroke:var(--ink-3);stroke-width:1}
+.family-c-hub-hole{fill:var(--bake)}
+.family-c-hub line{stroke:var(--paper-2);stroke-width:2.2}
+.family-c-base{fill:color-mix(in srgb,var(--bake) 80%,var(--paper-3))}
+.family-c-hole{fill:var(--ink)} .family-c-screw{fill:var(--chrome-d)}
+.family-tape-who{position:absolute;top:11.5%;left:11%;right:11%;height:19%;display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:center;
+  font-family:var(--f-hand);font-weight:700;color:var(--ink);font-size:18px;line-height:1.25;font-size:10.5cqw}
+.family-tape-date{position:absolute;top:63%;left:16%;right:16%;display:block;overflow:hidden;white-space:nowrap;text-align:center;color:var(--ink-2);
+  font-size:11px;line-height:1.2;font-size:5.6cqw;font-weight:600}
+@keyframes family-spin{to{transform:rotate(-360deg)}}
+.family-deck[data-state="rec"] .family-c-hub,.family-deck[data-state="play"] .family-c-hub{animation:family-spin 1.8s linear infinite}
+
+/* ---------- the shelf page ---------- */
+.family-shelf-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.family-count{font-family:var(--f-hand);font-weight:700;font-size:20px;padding:2px 12px 4px;background:var(--paper);box-shadow:var(--shade);transform:rotate(-1deg)}
+.family-rack{margin-top:22px}
+.family-rack-row{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:0 10px 0;margin-bottom:22px}
+.family-rack-row::after{content:"";position:absolute;z-index:0;left:-8px;right:-8px;bottom:0;height:30px;border-radius:2px;
+  background:linear-gradient(180deg,var(--wood-l) 0 4px,var(--wood) 4px 24px,var(--wood-d) 24px);box-shadow:0 8px 10px rgba(40,20,10,.25)}
+.family-rack-item{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:8px;min-height:44px;text-decoration:none;color:var(--ink);
+  -webkit-tap-highlight-color:transparent}
+.family-rack-item .family-tape{transform:rotate(var(--tilt,0deg));filter:drop-shadow(3px 4px 0 rgba(30,15,8,.28));transition:transform var(--t-1) var(--ease)}
+.family-rack-item:active .family-tape{transform:translateY(-5px) rotate(var(--tilt,0deg))}
+.family-rack-tag{margin-bottom:5px;padding:0 8px;font-size:12.5px;font-weight:600;line-height:1.6;white-space:nowrap;background:var(--paper);border-radius:2px;box-shadow:1px 2px 0 rgba(0,0,0,.3)}
+.family-empty{position:relative;max-width:460px;margin:20px auto 0;padding:26px 20px 18px;text-align:center}
+.family-empty .stamp{position:absolute;top:10px;inset-inline-end:14px;font-size:15px}
+.family-empty .btn{margin-top:14px}
+
+/* ---------- one tape ---------- */
+.family-tape-info{max-width:420px;margin:0 auto}
+.family-card{position:relative;margin-top:18px;padding:14px 16px 12px;transform:rotate(.5deg)}
+.family-card-k{font-size:13px;font-weight:700;color:var(--place-family)}
+.family-card-q{margin:2px 0 0;font-family:var(--f-hand);font-weight:700;font-size:22px;line-height:1.55}
+.family-acts{display:flex;justify-content:center;gap:12px;margin-top:16px}
+.family-acts .btn{min-width:120px}
+.family-del[data-armed]{background:var(--brick);color:var(--paper)}
+
+/* calm: no spinning reels, no swinging pendulum, no blinking lamp; fades only */
+.family-calm .family-c-hub,.family-calm .family-pend,.family-calm .family-deck-lamp{animation:none !important}
+@media (prefers-reduced-motion:reduce){
+  .family-c-hub,.family-pend,.family-deck-lamp{animation:none !important}
+  .family-key,.family-case,.family-recorder,.family-rack-item .family-tape{transition:none}
+}
