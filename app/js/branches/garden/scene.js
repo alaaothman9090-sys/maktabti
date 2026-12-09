@@ -7,15 +7,16 @@ import { mergeGeometries } from 'three/addons/BufferGeometryUtils.js';
 import { RoundedBoxGeometry } from 'three/addons/RoundedBoxGeometry.js';
 import { plantParts, mergeStages, disposeParts } from './plants.js';
 
-export const POT_X = [0.66, 0, -0.66];
+import { POT_X } from './scene-const.js';
+export { POT_X };
 const BENCH = { y: 0.5, z: -0.85, len: 1.95, d: 0.44 };
 const WALL = { z: -1.6, h: 2.5, t: 0.24, w: 6.4 };
 const POTS = [{ r: 0.2, h: 0.32 }, { r: 0.2, h: 0.31 }, { r: 0.23, h: 0.36 }];
 const soilY = i => BENCH.y + POTS[i].h - 0.035;
 const ZIR = { x: 1.36, z: -1.08 };
-const S = [1, 0.84, 0.89, 0.93, 0.96, 0.985, 1];
+const S = [1, 0.84, 0.89, 0.93, 0.96, 0.985, 1].map(k => k * 1.12);
 const VIEW = {
-  all: { look: [0, 0.98, -0.9], pos: [0, 2.12, 3.55], half: 1.58, lift: 0 },
+  all: { look: [0, 1.3, -0.9], pos: [0, 1.66, 3.25], half: 1.44, lift: 0 },
 };
 
 export function build3D(ctx, { tod }) {
@@ -192,15 +193,15 @@ export function build3D(ctx, { tod }) {
   const flowerG = smallFlower();
   for (let k = 0; k < 6; k++) {
     const g = new THREE.IcosahedronGeometry(1, 1); jitter(g, rnd, 0.16);
-    B.add(geo(g), M.leaf, ['#2e5426', '#36602b', '#2a4d23'][k % 3], T(JX + (rnd() - 0.5) * 0.5, 0.2 + rnd() * 0.75, JZ - 0.05 + rnd() * 0.1, rnd() * 3, rnd() * 3, 0, [0.24 + rnd() * 0.08, 0.2 + rnd() * 0.08, 0.16]));
+    B.add(geo(g), M.leaf, ['#2e5426', '#36602b', '#2a4d23'][k % 3], T(JX + (rnd() - 0.5) * 0.45, 0.16 + rnd() * 0.6, JZ - 0.08 + rnd() * 0.08, rnd() * 3, rnd() * 3, 0, [0.16 + rnd() * 0.06, 0.14 + rnd() * 0.06, 0.12]));
   }
   const vines = [[JX + 0.1, 2.48], [JX - 0.25, 2.3], [JX + 0.35, 2.05]];
   for (const [vx, top] of vines) {
     const pts = []; for (let k = 0; k <= 5; k++) pts.push(new THREE.Vector3(JX + (vx - JX) * k / 5 + Math.sin(k * 1.7) * 0.05, 0.6 + (top - 0.6) * k / 5, front + 0.03));
     B.add(geo(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 12, 0.012, 4)), M.matte, '#5b4a2e', T(0, 0, 0));
   }
-  for (let k = 0; k < 64; k++) {
-    const v = vines[k % 3], u = rnd(), y = 0.15 + u * (v[1] - 0.15), x = JX + (v[0] - JX) * Math.max(0, (y - 0.6) / (v[1] - 0.6)) + (rnd() - 0.5) * (y < 1 ? 0.55 : 0.28);
+  for (let k = 0; k < 84; k++) {
+    const v = vines[k % 3], u = k < 36 ? rnd() * 0.35 : rnd(), y = 0.15 + u * (v[1] - 0.15), x = JX + (v[0] - JX) * Math.max(0, (y - 0.6) / (v[1] - 0.6)) + (rnd() - 0.5) * (y < 1 ? 0.55 : 0.28);
     const lg = leafG(0.09, 0.05, rnd() < 0.5 ? '#2d5424' : '#3f7230', '#5c9442');
     B.add(lg, M.leaf, null, W(x, y, front + 0.06 + (y < 1 ? rnd() * 0.25 : rnd() * 0.06), rnd() * 6.28, 0.3 + rnd() * 0.4));
     if (k % 2 === 0) B.add(flowerG, M.leaf, null, T(x + (rnd() - 0.5) * 0.06, y + 0.03, front + 0.1 + (y < 1 ? rnd() * 0.22 : 0.04), -0.2 - rnd() * 0.5, rnd() - 0.5, rnd() * 6, 1.15));

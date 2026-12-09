@@ -1,0 +1,142 @@
+/* الجنينة: overlay over the 3D courtyard (or the painted 2D one). Touches fall through except on controls. */
+.garden-ui{position:absolute;inset:0;z-index:2;pointer-events:none;display:flex;flex-direction:column}
+.garden-ui :is(a,button,.paper){pointer-events:auto}
+.garden-ui [hidden]{display:none !important}
+
+.garden-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:calc(12px + var(--safe-t)) var(--pad) 0}
+.garden-title h1{font-size:var(--fs-1);color:var(--paper);text-shadow:0 2px 0 var(--olive),0 4px 0 rgba(0,0,0,.25),0 0 26px rgba(255,200,120,.35)}
+.garden-sub{margin:2px 0 0;display:inline-block;padding:0 12px;border-radius:999px;background:rgba(42,35,64,.5);color:var(--paper);font-size:16px;line-height:1.7;backdrop-filter:blur(2px)}
+.garden-home{flex:none;margin-top:6px}
+
+.garden-hint{margin:auto auto 8px;max-width:calc(100% - 2 * var(--pad));padding:4px 16px;border-radius:999px;color:var(--paper);background:rgba(30,20,12,.5);font-size:17px;text-align:center;pointer-events:none}
+.garden-hint:empty{visibility:hidden}
+
+/* paper tags tied to the pots with a string */
+.garden-strings{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.garden-strings path{fill:none;stroke:var(--paper-3);stroke-width:1.6;stroke-dasharray:1 3;stroke-linecap:round;opacity:.9}
+.garden-ui:not([data-route="garden"]) :is(.garden-tags,.garden-strings){display:none}
+.garden-tags{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:0 var(--pad) calc(14px + var(--safe-b))}
+.garden-tag{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:0;min-height:104px;padding:14px 6px 8px;border:0;border-radius:var(--r-1) var(--r-1) var(--r-2) var(--r-2);cursor:pointer;text-align:center;color:var(--ink);font-size:var(--fs-small);line-height:1.35;transition:transform var(--t-2) var(--ease-paper)}
+.garden-tag::before{content:"";position:absolute;top:5px;left:50%;width:9px;height:9px;margin-left:-4.5px;border-radius:50%;background:var(--paper-3);box-shadow:inset 0 1px 2px rgba(56,40,27,.45)}
+.garden-tag:nth-child(1){transform:rotate(1.6deg)}.garden-tag:nth-child(2){transform:rotate(-1deg)}.garden-tag:nth-child(3){transform:rotate(1.2deg)}
+.garden-tag:active{transform:translateY(2px) rotate(0)}
+.garden-tag-kind{font-size:12px;font-weight:700;color:var(--place-garden);letter-spacing:.02em}
+.garden-tag-habit{display:block;font-size:17px;font-weight:700;line-height:1.3;margin:2px 0 3px;overflow-wrap:anywhere;color:var(--ink)}
+.garden-tag-n{font-size:13px;color:var(--ink-2)}
+.garden-tag i{font-style:normal;font-size:12px;margin-top:3px;padding:0 8px;border-radius:999px}
+.garden-tag-done{background:color-mix(in srgb,var(--olive) 22%,transparent);color:var(--ink)}
+.garden-tag-rest{background:var(--paper-2);color:var(--ink-2)}
+.garden-tag[data-empty="1"]{background-color:var(--paper-2);border:1.5px dashed var(--ink-3)}
+.garden-tag[data-empty="1"] .garden-tag-habit{color:var(--place-garden)}
+
+/* «ز ز ز»: a little note over a resting plant */
+.garden-zzz{position:absolute;left:0;top:0;margin:0;padding:0 10px;border-radius:var(--r-2);background:var(--paper);color:var(--ink-2);font-size:16px;line-height:1.6;box-shadow:var(--shade);pointer-events:none;animation:garden-float 3.2s ease-in-out infinite}
+@keyframes garden-float{50%{margin-top:-6px}}
+
+/* the pot card */
+.garden-card{margin:auto var(--pad) calc(12px + var(--safe-b));padding:12px 16px 10px;text-align:center;animation:garden-up var(--t-2) var(--ease-paper)}
+.garden-card-head{display:flex;align-items:center;justify-content:center;gap:12px}
+.garden-card-kind{color:var(--place-garden);font-size:17px}
+.garden-card-stage{margin:0;font-size:16px;color:var(--ink-2)}
+.garden-card-habit{font-size:26px;font-weight:700;line-height:1.3;margin:4px 0 0;overflow-wrap:anywhere;color:var(--ink)}
+.garden-card-n{margin:0;font-weight:700;color:var(--place-garden)}
+.garden-card-hint{margin:2px 0 8px;font-size:17px;line-height:1.5;color:var(--ink-2)}
+.garden-card-acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.garden-card-acts .btn{text-decoration:none}
+.garden-water{background:var(--place-garden);color:var(--paper)}
+.garden-water::after{border-color:rgba(243,231,205,.45)}
+.garden-water[data-done="1"]{background:var(--paper-2);color:var(--ink-2)}
+.garden-water[data-done="1"]::after{border-color:rgba(56,40,27,.3)}
+.garden-empty{margin-top:6px;min-height:44px;font-size:14px;color:var(--ink-3)}
+.garden-confirm p{margin:6px 0 8px;font-size:17px}
+@keyframes garden-up{from{opacity:0;transform:translateY(30px)}}
+
+/* choosing a habit */
+.garden-pick h2{font-size:30px;color:var(--place-garden);margin:6px 0 2px}
+.garden-pick-lead{margin:0 0 12px;font-size:17px;line-height:1.6;color:var(--ink-2)}
+.garden-suggest{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.garden-sug{font-size:16px;min-height:48px}
+.garden-sug:disabled{opacity:.45;cursor:default}
+.garden-own{margin-top:16px}
+.garden-own label{display:block;font-size:19px;margin-bottom:4px}
+.garden-own-row{display:flex;gap:8px}
+.garden-own input{flex:1;min-height:48px;padding:6px 12px;border:var(--line);border-radius:var(--r-1);background:var(--paper-2);font-family:var(--f-hand);font-size:19px}
+.garden-own-n{margin:4px 0 0;font-size:13px;color:var(--ink-3)}
+
+/* ---------- the painted 2D garden ---------- */
+.garden-flat{position:absolute;inset:0;z-index:0;background:linear-gradient(180deg,var(--sky) 0%,var(--paper-2) 30%)}
+.garden-flat[data-tod="maghrib"]{background:linear-gradient(180deg,var(--dusk) 0%,var(--rose) 18%,var(--mustard) 32%)}
+.garden-flat[data-tod="night"]{background:linear-gradient(180deg,var(--night) 0%,var(--night-2) 30%)}
+.garden-flat svg{display:block;width:100%;height:100%;touch-action:none}
+.garden-flat .garden-f-sil{fill:color-mix(in srgb,var(--paper-3) 70%,var(--sky))}
+.garden-flat[data-tod="maghrib"] .garden-f-sil{fill:color-mix(in srgb,var(--dusk) 70%,var(--rose))}
+.garden-flat[data-tod="night"] .garden-f-sil{fill:var(--night)}
+.garden-f-wall{fill:var(--paper)}
+.garden-f-dado{fill:color-mix(in srgb,var(--mustard) 45%,var(--paper))}
+.garden-f-line{stroke:var(--ink-3);stroke-width:2;opacity:.5}
+.garden-f-brick{fill:color-mix(in srgb,var(--brick) 55%,var(--paper-3))}
+.garden-f-coping{fill:var(--paper-3)}
+.garden-f-stone{fill:var(--paper-2);stroke:var(--paper-edge);stroke-width:2}
+.garden-f-gate{fill:var(--teal)}
+.garden-f-gate-l{fill:color-mix(in srgb,var(--teal) 85%,var(--paper))}
+.garden-f-gate-d{fill:var(--teal-d)}
+.garden-f-bars{stroke:var(--teal);stroke-width:3;fill:none}
+.garden-f-iron{fill:var(--ink)}
+.garden-f-ring{fill:none;stroke:var(--ink);stroke-width:2.5}
+.garden-f-lampbody{fill:var(--ink);stroke:var(--ink);stroke-width:2}
+.garden-f-lampglass{fill:var(--paper-2)}
+.garden-f-halo{opacity:0}
+.garden-flat:is([data-tod="night"],[data-tod="maghrib"]) .garden-f-lampglass{fill:var(--lamp)}
+.garden-flat[data-tod="night"] .garden-f-halo{opacity:1}
+.garden-flat[data-tod="maghrib"] .garden-f-halo{opacity:.6}
+.garden-f-glow0{stop-color:var(--lamp);stop-opacity:.9}
+.garden-f-glow1{stop-color:var(--lamp);stop-opacity:0}
+.garden-f-vine{fill:none;stroke:color-mix(in srgb,var(--olive) 70%,var(--ink));stroke-width:2.4}
+.garden-f-mg{fill:color-mix(in srgb,var(--dusk) 45%,var(--sky));stroke:color-mix(in srgb,var(--dusk) 70%,var(--sky));stroke-width:1}
+.garden-f-flower,.garden-f-flower use{fill:var(--paper);stroke:color-mix(in srgb,var(--paper-3) 70%,var(--olive));stroke-width:.6}
+.garden-f-heart{fill:var(--mustard);stroke:none}
+.garden-f-bud{fill:var(--paper);stroke:var(--rose);stroke-width:.8}
+.garden-f-bloom{fill:color-mix(in srgb,var(--paper) 70%,var(--dusk))}
+.garden-f-leaf-a{fill:color-mix(in srgb,var(--olive) 55%,var(--teal-d))}
+.garden-f-leaf-b{fill:var(--olive)}
+.garden-f-leaf-c{fill:color-mix(in srgb,var(--olive) 70%,var(--mustard))}
+.garden-f-leaf-d{fill:color-mix(in srgb,var(--teal-d) 55%,var(--ink))}
+.garden-f-bronze{fill:color-mix(in srgb,var(--brick) 70%,var(--olive))}
+.garden-f-stem{fill:none;stroke:color-mix(in srgb,var(--olive) 75%,var(--ink));stroke-linecap:round}
+.garden-f-stem-b{fill:none;stroke:color-mix(in srgb,var(--brick) 50%,var(--olive));stroke-linecap:round}
+.garden-f-trunk{fill:none;stroke:color-mix(in srgb,var(--ink-2) 80%,var(--brick));stroke-linecap:round;stroke-width:5}
+.garden-f-palm .garden-f-trunk{stroke-width:9}
+.garden-f-palm use{fill:color-mix(in srgb,var(--olive) 60%,var(--teal-d))}
+.garden-f-mango{fill:color-mix(in srgb,var(--mustard) 75%,var(--olive))}
+.garden-f-blush{fill:var(--brick);opacity:.55}
+.garden-f-stick{stroke:var(--paper-3);stroke-width:4;stroke-linecap:round}
+.garden-f-tile{fill:var(--paper-2)}
+.garden-f-t1{fill:var(--brick)}
+.garden-f-t2{fill:var(--mustard)}
+.garden-f-t3{fill:var(--teal)}
+.garden-f-grout{fill:none;stroke:var(--ink-2);stroke-width:1.5;opacity:.6}
+.garden-f-floorshade{fill:var(--ink);opacity:.08}
+.garden-f-shadow{fill:var(--ink);opacity:.25}
+.garden-f-stand{stroke:var(--ink);stroke-width:3;fill:none}
+.garden-f-standring{fill:none;stroke:var(--ink);stroke-width:3}
+.garden-f-jar{fill:color-mix(in srgb,var(--paper-3) 70%,var(--brick))}
+.garden-f-damp{fill:var(--ink-2);opacity:.3}
+.garden-f-lid{fill:var(--ink-2)}
+.garden-f-tin{fill:var(--sky);stroke:var(--ink-3)}
+.garden-f-bench-t{fill:color-mix(in srgb,var(--olive) 85%,var(--paper))}
+.garden-f-bench{fill:var(--olive)}
+.garden-f-bench-d{fill:color-mix(in srgb,var(--olive) 65%,var(--ink))}
+.garden-f-pot{fill:var(--brick)}
+.garden-f-potshade{fill:var(--brick-d);opacity:.55}
+.garden-f-rim{fill:color-mix(in srgb,var(--brick) 75%,var(--rose))}
+.garden-f-soil{fill:color-mix(in srgb,var(--ink-2) 80%,var(--brick))}
+.garden-f-wet{fill:var(--ink)}
+.garden-f-brass{fill:var(--mustard);stroke:var(--mustard-d);stroke-width:1.5}
+.garden-f-brass-d{fill:var(--mustard-d)}
+.garden-f-handle{fill:none;stroke:var(--mustard-d);stroke-width:4}
+.garden-f-drop{fill:var(--teal-l)}
+.garden-f-tint{fill:transparent;pointer-events:none}
+.garden-flat[data-tod="maghrib"] .garden-f-tint{fill:var(--rose);opacity:.14}
+.garden-flat[data-tod="night"] .garden-f-tint{fill:var(--night);opacity:.5}
+
+@media (prefers-reduced-motion:reduce){.garden-zzz,.garden-card{animation:none}.garden-tag{transition:none}}

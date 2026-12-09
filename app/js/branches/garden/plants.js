@@ -94,7 +94,7 @@ function jasmineFlower(scale = 1) {
   const parts = [];
   for (let k = 0; k < 5; k++) {
     const a = k * Math.PI * 2 / 5 + 0.3;
-    const pg = leafGeo(0.05, 0.034, { shape: 'round', cup: -0.25, arch: -0.05, c0: '#efe7d2', c1: '#fffdf6', seg: [5, 4] });
+    const pg = leafGeo(0.05, 0.034, { shape: 'round', cup: -0.25, arch: -0.05, c0: '#efe7d2', c1: '#fffdf6', seg: [5, 3] });
     parts.push(placed(pg, orient(V(Math.cos(a), Math.sin(a), 0.45), V(0, 0, 0))));
   }
   parts.push(blobGeo(0.012, 0.012, 0.01, solid('#f2d27a'), [6, 4]).translate(0, 0, 0.012));
