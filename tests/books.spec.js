@@ -1,5 +1,5 @@
 // سور الأزبكية: the wall, a book sheet, the reader (next chapter, font, lamp, position), صندوق الدنيا (button
-// and crank), flat mode with a machine-converted book, and finishing a book once. No page or console errors.
+// and crank), flat mode with a machine-converted book, a retold classic on its kind shelf, and finishing a book once. No page or console errors.
 import { test, expect } from '@playwright/test';
 
 function watchErrors(page) {
@@ -101,6 +101,23 @@ test('flat mode: no WebGL, and a machine-converted book wears its badge', async 
   const link = page.locator('[data-books-nb] a').first();
   await expect(link).toHaveAttribute('target', '_blank');
   await expect(link).toHaveAttribute('rel', 'noopener');
+  expect(errors, errors.join('\n')).toEqual([]);
+});
+
+test('a retold classic sits on its kind shelf, says it is public domain, and reads', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto('./?q=flat#/books');
+  await ready(page);
+  const shelf = page.locator('[data-shelf="k:مغامرات"]');
+  await expect(shelf).toBeVisible();
+  await expect(page.locator('[data-shelf="novels"] [data-book^="z"]')).toHaveCount(0);
+  await shelf.locator('[data-book="z001"]').first().click();
+  const sheet = page.locator('[data-books-sheet="z001"]');
+  await expect(sheet.locator('.books-retold')).toContainText('Treasure Island');
+  await expect(sheet.locator('.books-retold .stamp')).toContainText('ملكية عامة');
+  await sheet.locator('[data-books-read]').click();
+  await expect(page).toHaveURL(/#\/books\/read\/z001$/);
+  await expect(page.locator('.books-text p').first()).toBeVisible({ timeout: 15_000 });
   expect(errors, errors.join('\n')).toEqual([]);
 });
 

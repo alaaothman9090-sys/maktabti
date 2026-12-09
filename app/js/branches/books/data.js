@@ -19,7 +19,11 @@ export async function loadShelf(ctx) {
     settled(ctx.packs.load('bios'), { items: [] }),
     settled(fetchJson(new URL('index.json', ctx.packs.booksBase)), { books: [] }),
   ]);
-  const novels = (nov.items || []).map(n => ({ id: String(n.id), src: 'novel', t: n.t, kind: n.kind || 'رواية', blurb: n.blurb || '', chapters: n.chapters || 1 }));
+  const novels = (nov.items || []).map(n => ({
+    id: String(n.id), src: 'novel', t: n.t, kind: n.kind || 'رواية', blurb: n.blurb || '', chapters: n.chapters || 1,
+    // «مكتبة زمان»: classics retold in Egyptian Arabic, shelved by kind, with their author and original title
+    shelf: n.shelf || '', author: n.by || '', orig: n.orig || '', year: n.year || null,
+  }));
   const bios = (bio.items || []).map(b => ({ id: String(b.id), src: 'bio', t: b.t, sub: b.sub || '', kind: 'سيرة قصيرة', blurb: b.sub || '', note: b.src || '', chapters: 1, body: b.b || [] }));
   const engine = (eng.books || []).filter(b => b.id && b.chapters_done > 0).map(b => ({
     id: String(b.id), src: 'engine', t: b.title || b.title_orig, author: b.author || b.author_orig || '', kind: 'تحويل آلي',

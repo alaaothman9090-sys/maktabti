@@ -7,9 +7,19 @@ import { chapterName, chapters, count, whereAt } from './bits.js';
 
 const SHELVES = [
   { key: 'novels', tag: 'روايات', hint: 'حواديت طويلة، تتقري على مهلك' },
+  // «مكتبة زمان»: one shelf per kind of retold classic
+  { key: 'k:مغامرات', tag: 'مغامرات', hint: 'بحر وجزر وكنوز، ومشاوير ملهاش آخر' },
+  { key: 'k:روايات عالمية', tag: 'روايات عالمية', hint: 'حكايات الدنيا الكبيرة، محكية بلسانّا' },
+  { key: 'k:من تراثنا', tag: 'من تراثنا', hint: 'من ألف ليلة وليلة وكليلة ودمنة وحكايات جدودنا' },
+  { key: 'k:حواديت', tag: 'حواديت', hint: 'للصغيرين، واللي لسه قلبهم صغير' },
+  { key: 'k:خيال علمي', tag: 'خيال علمي', hint: 'لو الزمن اتلخبط، يحصل إيه؟' },
+  { key: 'k:ألغاز', tag: 'ألغاز', hint: 'سر وجريمة، وحد شاطر بيلاحظ' },
   { key: 'bios', tag: 'ناس عاشوا بجد', hint: 'سِيَر قصيرة، كل واحدة في قعدة' },
   { key: 'engine', tag: 'من ورا البحر', hint: 'تحويل آلي: اتحوّلت للعامية بالكمبيوتر، وممكن يكون فيها غلطات', auto: true },
 ];
+/** The books on one shelf: the project's own novels, a kind of retold classic, bios or engine books. */
+const onShelf = (shelf, key) => key === 'novels' ? (shelf.novels || []).filter(b => !b.shelf)
+  : key.startsWith('k:') ? (shelf.novels || []).filter(b => b.shelf === key.slice(2)) : shelf[key] || [];
 const LYING = ['brick', 'teal-d', 'olive', 'dusk', 'mustard-d', 'night-2', 'brick-d', 'teal'];
 
 export function render(api) {
@@ -27,14 +37,14 @@ export function render(api) {
     return free >= st.w + 18 ? (decor.shift(), st.html) : '';
   };
   const shelves = SHELVES.map(S => {
-    const list = shelf[S.key] || [];
+    const list = onShelf(shelf, S.key);
     if (!list.length) return '';
     // one book stands face-out on each shelf (the bookseller changes it every day)
     const face = S.key === 'bios' ? null : list[Math.floor(r() * list.length)];
     const books = list.filter(b => b !== face).map(b => spineHTML(b, { h: 178, done: status(b.id) === 'done', reading: status(b.id) === 'reading' })).join('');
     const faceHTML = face ? `<button class="books-face${status(face.id) === 'reading' ? ' is-reading' : ''}" type="button" data-book="${esc(face.id)}" aria-label="${esc(face.t)}"><span class="books-cv">${coverSVG(face, { w: 112 })}</span></button>` : '';
     return `<section class="books-shelf" data-shelf="${S.key}" aria-label="${esc(S.tag)}">
-      <div class="books-shelf-head"><b class="books-tag">${esc(S.tag)}</b><small class="hand">${esc(S.hint)}</small></div>
+      <div class="books-shelf-head"><b class="books-tag">${esc(S.tag)}</b><small class="hand">${esc(S.hint)}</small>${list.length > 3 ? `<span class="books-n hand">${ar(list.length)} ${list.length <= 10 ? 'كتب' : 'كتاب'}</span>` : ''}</div>
       <div class="books-row">${faceHTML}${books}${lying(list, face)}</div>
       <div class="books-plank" aria-hidden="true"></div>
     </section>`;
@@ -108,6 +118,7 @@ async function openBook(api, book, btn) {
     <h2>${esc(main)}</h2>
     ${sub ? `<p class="books-sheet-sub">${esc(sub)}</p>` : ''}
     <p class="books-sheet-kind">${esc(book.author ? `${book.author} · ` : '')}${esc(book.kind)} · ${esc(chapters(book.chapters))}${esc(total)}</p>
+    ${book.shelf && book.orig ? `<p class="books-retold"><span class="stamp">ملكية عامة</span><span>حكاية بالعامية عن <bdi>${esc(book.orig)}</bdi>${book.year ? ` (${ar(book.year)})` : ''}، محكية من جديد بقلم «زمان».</span></p>` : ''}
     ${book.src === 'engine' ? `<p class="books-auto"><span class="stamp">تحويل آلي</span><span>الكتاب ده اتحوّل للعامية بالكمبيوتر، فممكن تلاقي فيه جمل مكسورة أو غلطات.${book.orig ? ` الأصل: <bdi>${esc(book.orig)}</bdi>` : ''}</span></p>` : ''}
     <p class="books-blurb">${esc(book.blurb)}</p>
     ${done ? '<p class="books-sheet-done"><span class="stamp">خلّصته</span></p>' : pos ? `<p class="books-sheet-pos hand">${esc(book.chapters > 1 ? `وقفت عند ${chapterName(pos.ch | 0)}` : whereAt(book, pos))}</p>` : ''}
