@@ -26,4 +26,5 @@ Code (coordinator or a subagent), **CX** = Codex (task file in `docs/codex/`, pa
 | Z-18 | «بيت جدّو»: voice interview saved on the phone only | CC | `app/js/branches/family/**` | after the 48 h |
 | Z-19 | «الزاوية»: prayer times on device + adhkar from a verified dataset with numbers and grades | OW picks the dataset, then CC | `app/js/branches/zawya/**`, `tools/` | only after a dataset is chosen (AUDIT #1, #15) |
 | Z-20 | Manual check on a real mid-range Android phone (fps, heat, battery) | OW | — | alley stays smooth on `low` for 2 minutes |
+| Z-22 | «كشك الجرايد»: daily newspaper from your memories, story of the day, proverb, classified ads linking places | CC | `app/js/branches/kiosk/**`, `app/css/kiosk.css` | one issue a day; news only from the device; links open places |
 | Z-21 | Switch the live root to «زمان» (redirect `/maktabti/` → `/maktabti/app/`) | OW approval, then CC | `index.html` (old app) | only after the owner says yes |
